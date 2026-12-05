@@ -84,7 +84,16 @@ struct TableBEntry {
 }
 
 fn is_string_units(units: &str) -> bool {
+    let units = units.to_ascii_uppercase();
     units.contains("CCITT") || units.contains("CHARACTER")
+}
+
+#[test]
+fn character_units_are_case_insensitive() {
+    for units in ["CCITT IA5", "ccitt ia5", "Character"] {
+        assert!(is_string_units(units), "{units}");
+    }
+    assert!(!is_string_units("Numeric"));
 }
 
 fn is_code_or_flag_units(units: &str) -> bool {
