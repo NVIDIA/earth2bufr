@@ -32,6 +32,7 @@ columns. Assertion failures include the fixture descriptor list and expected row
 | `wmo_edition3_surface_scalars` | Edition 3, uncompressed, one subset | ecCodes, PyBufrKit | Header and data decoding for the older BUFR edition |
 | `wmo_missing_value` | All-bits-set missing numeric value | ecCodes, PyBufrKit | Consistent null handling |
 | `wmo_compressed_numeric` | Compressed numeric fields with non-zero increments | ecCodes, PyBufrKit | Compressed reference/increment decoding |
+| `reference_value_operator` | `2-03-014` signed references, `2-03-255` termination and `2-03-000` reset; compressed/uncompressed, two subsets, optional fixed replication | ecCodes | Per-subset reference changes, repeated messages and bounded projection |
 | `wmo_code_flag_operator_exemption` | Active `2-01`/`2-02` spanning code, flag, and numeric fields | ecCodes | Code/flag packing remains unchanged while numeric albedo uses the modified packing |
 | `wmo_code_flag_combined_operator_exemption` | Active `2-07` spanning code, flag, and numeric fields | ecCodes | Combined numeric packing changes do not affect code/flag descriptors |
 | `wmo_delayed_replication_levels` | Delayed replication of pressure/temperature levels | ecCodes, PyBufrKit | Nested list structure consistency |
@@ -40,6 +41,10 @@ columns. Assertion failures include the fixture descriptor list and expected row
 | `wmo_quality_section_with_bitmap_reuse` | GOES-shaped quality section: `2-22-000`/`2-36-000` confidences, `2-24-000`/`2-37-000` statistics through `2-24-255` inside a fixed replication, then a `2-23-000` bitmap for a `2-23-255` value; uncompressed and compressed | ecCodes | Later bitmaps refer back to the same elements; markers inside a replication decode per repetition in the flat and structural layouts |
 
 The code/flag operator fixtures use ecCodes only; PyBufrKit 0.2.25 compares code/flag units case-sensitively against its bundled tables.
+
+Reference definitions consume Section 4 bits without producing observation columns.
+`raw_code_paths` rejects templates with reference redefinitions because its static
+Arrow reference metadata cannot describe per-subset reference values.
 
 The delayed-replication flattening test is marked `xfail` because it documents
 the desired generic DataFrame shape: one flattened row per replicated level. It

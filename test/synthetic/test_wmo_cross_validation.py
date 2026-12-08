@@ -35,6 +35,7 @@ from .builders import (
     build_code_flag_operator_message,
     build_quality_bitmap_message,
     build_quality_section_message,
+    build_reference_value_message,
     code_flag_combined_operator_case,
     code_flag_operator_case,
     compressed_numeric_case,
@@ -124,6 +125,57 @@ def test_wmo_delayed_replication_nested_structure_matches_references(tmp_path: P
 
     for library, rows in rows_by_library.items():
         assert_nested_rows_match(case, library, rows, expected)
+
+
+@pytest.mark.parametrize("compressed", [False, True])
+@pytest.mark.parametrize("replicated", [False, True])
+def test_reference_value_operator_matches_eccodes(tmp_path: Path, compressed: bool, replicated: bool):
+    """Signed overrides preserve subset identity, replication, reset and bounded projection."""
+    import earth2bufr
+
+    path = tmp_path / "reference_values.bufr"
+    message = build_reference_value_message(compressed=compressed, replicated=replicated)
+    path.write_bytes(message)
+    reference = _decode_reference("ecCodes", adapters.decode_eccodes_keys, path, ["airTemperature", "windSpeed"])
+    count = 3 if replicated else 2
+    temperatures = reference["airTemperature"]
+    expected = [
+        temperatures[subset::2] if compressed else temperatures[subset * count : (subset + 1) * count]
+        for subset in range(2)
+    ]
+    explicit = [
+        [281.5 + repeat + (subset * 0.01 if compressed else -subset) for repeat in range(count - 1)]
+        + [280 + (subset * 0.01 if compressed else 0)]
+        for subset in range(2)
+    ]
+    assert expected == [pytest.approx(row) for row in explicit]
+    path.write_bytes(message * 2)
+    for layout in ("flat", "structural"):
+        batches = list(earth2bufr.read_bufr(path, fixed_replication=layout, flatten=layout == "flat"))
+        assert sum(batch.num_rows for batch in batches) == 4
+        if layout == "flat":
+            rows = [
+                [
+                    column[row].as_py()
+                    for name, column in zip(batch.schema.names, batch.columns, strict=True)
+                    if name == "B012101"
+                ]
+                for batch in batches
+                for row in range(batch.num_rows)
+            ]
+            assert rows == [pytest.approx(row) for row in expected * 2]
+        with earth2bufr.open_bufr(path, strict=True) as source:
+            rows = [
+                value
+                for batch in source.iter_batches(projection=["B011002"], messages_per_batch=1, fixed_replication=layout)
+                for value in batch.column("B011002").to_pylist()
+            ]
+        assert rows == pytest.approx(reference["windSpeed"] * 2)
+        with (
+            earth2bufr.open_bufr(path) as source,
+            pytest.raises(ValueError, match="per-subset reference values"),
+        ):
+            list(source.iter_batches(raw_code_paths=["B011002"], fixed_replication=layout))
 
 
 def test_wmo_quality_bitmap_operators_match_eccodes(tmp_path: Path):
