@@ -306,6 +306,8 @@ struct ParsedMessage<'a> {
 /// Expanded item from descriptor expansion.
 #[derive(Debug, Clone)]
 enum ExpandedItem {
+    /// A signed reference definition, or cancellation (width zero), with no column.
+    ReferenceValue { descriptor: u32, width: u32 },
     /// A Table B descriptor
     Descriptor(u32, Arc<TableBEntry>),
     /// A fixed replication group retained for structural Arrow output. Only
@@ -326,6 +328,7 @@ enum ExpandedItem {
 /// Operator state during descriptor expansion.
 #[derive(Debug, Clone, Default)]
 struct OperatorState {
+    reference_width: u32,
     /// Data width change from operator 201
     data_width_change: i32,
     /// Scale change from operator 202
@@ -1127,15 +1130,19 @@ fn expand_descriptors(
         associated_fields: false,
     };
     let mut result = Vec::new();
+    let mut state = OperatorState::default();
     expand_descriptors_inner(
         descriptors,
         tables,
-        &mut OperatorState::default(),
+        &mut state,
         strict,
         fixed_replication == FixedReplicationLayout::Structural,
         &mut scope,
         &mut result,
     )?;
+    if state.reference_width != 0 {
+        return Err("Unterminated reference-value definition (missing 2-03-255)".into());
+    }
     if let Some(messages) = scope.messages {
         verify_bitmaps(&scope.quality.bitmaps, &result, messages)?;
     }
@@ -1208,6 +1215,14 @@ fn expand_descriptors_inner(
 
         match f {
             0 => {
+                if state.reference_width > 0 {
+                    result.push(ExpandedItem::ReferenceValue {
+                        descriptor: desc,
+                        width: state.reference_width,
+                    });
+                    i += 1;
+                    continue;
+                }
                 // Table B element
                 if let Some(entry) = tables.table_b.get(&desc) {
                     // Operator 204: Insert associated field before each element
@@ -1408,8 +1423,21 @@ fn expand_descriptors_inner(
                             state.scale_change = y as i32 - 128;
                         }
                     }
-                    3 if y == 0 => {
-                        // Cancels changed reference values, which are never active.
+                    3 => {
+                        match y {
+                            0 => state.reference_width = 0,
+                            255 => {
+                                state.reference_width = 0;
+                                i += 1;
+                                continue;
+                            }
+                            1..=64 => state.reference_width = y,
+                            _ => return Err(format!("Unsupported reference width {y}")),
+                        }
+                        result.push(ExpandedItem::ReferenceValue {
+                            descriptor: desc,
+                            width: 0,
+                        });
                     }
                     4 => {
                         // Operator 204: Add associated field.
@@ -1805,6 +1833,7 @@ fn resolve_bitmap(
 /// itself, or a fixed or delayed replication of it.
 fn is_indicator_item(item: &ExpandedItem) -> bool {
     match item {
+        ExpandedItem::ReferenceValue { .. } => false,
         ExpandedItem::Descriptor(descriptor, _) => *descriptor == DATA_PRESENT_INDICATOR,
         ExpandedItem::FixedReplication { group, .. }
         | ExpandedItem::DelayedReplication { group, .. } => {
@@ -1824,6 +1853,7 @@ fn collect_bitmap_targets(
             break;
         }
         match item {
+            ExpandedItem::ReferenceValue { .. } => {}
             ExpandedItem::Descriptor(descriptor, entry) if descriptor >> 14 == 0 => {
                 targets.push(Arc::clone(entry));
             }
@@ -1856,6 +1886,9 @@ fn read_compressed_indicators(
     present: &mut Vec<bool>,
 ) -> Result<(), String> {
     match item {
+        ExpandedItem::ReferenceValue { descriptor, width } => {
+            reader.read_reference(*descriptor, *width)?
+        }
         ExpandedItem::Descriptor(_, entry) => {
             let reference = reader.read_bits(entry.bit_width);
             let increment_bits = reader.read_bits(6) as u32;
@@ -1893,6 +1926,9 @@ fn read_compressed_indicators(
 /// Read the indicators of `item` for one uncompressed subset.
 fn read_indicators(reader: &mut BitReader, item: &ExpandedItem, present: &mut Vec<bool>) {
     match item {
+        ExpandedItem::ReferenceValue { .. } => {
+            unreachable!("bitmap indicators are Table B elements")
+        }
         ExpandedItem::Descriptor(_, entry) => present.push(reader.read_bits(entry.bit_width) == 0),
         ExpandedItem::FixedReplication { count, group, .. } => {
             for _ in 0..*count {
@@ -2014,6 +2050,7 @@ fn operator_leaves_bits_unchanged(x: u32, y: u32) -> bool {
 
 /// Fast bit reader using borrowed buffer with bounds-checked reads near end.
 struct BitReader<'a> {
+    reference_values: HashMap<u32, i64>,
     /// Borrowed buffer (no copy, no padding)
     buffer: &'a [u8],
     /// Current bit position
@@ -2054,6 +2091,7 @@ fn all_ones(num_bits: u32) -> u64 {
 impl<'a> BitReader<'a> {
     fn with_policy(data: &'a [u8], policy: ReadPolicy) -> Self {
         Self {
+            reference_values: HashMap::new(),
             buffer: data,
             bit_pos: 0,
             data_len_bits: data.len() * 8,
@@ -2065,6 +2103,31 @@ impl<'a> BitReader<'a> {
     /// Whether `num_bits` more bits are within the data.
     fn can_read(&self, num_bits: u32) -> bool {
         self.bit_pos + num_bits as usize <= self.data_len_bits
+    }
+
+    fn read_reference(&mut self, descriptor: u32, width: u32) -> Result<(), String> {
+        if width == 0 {
+            self.reference_values.clear();
+        } else {
+            if !self.can_read(width) {
+                return Err("Truncated reference-value definition".into());
+            }
+            let negative = self.read_bits(1) != 0;
+            // Split wide reads to keep the bit reader's fast path within 64 bits.
+            let high = width.saturating_sub(33);
+            let magnitude = ((self.read_bits(high) << (width - 1 - high))
+                | self.read_bits(width - 1 - high)) as i64;
+            self.reference_values
+                .insert(descriptor, if negative { -magnitude } else { magnitude });
+        }
+        Ok(())
+    }
+
+    fn reference_value(&self, descriptor: u32, fallback: i64) -> i64 {
+        self.reference_values
+            .get(&descriptor)
+            .copied()
+            .unwrap_or(fallback)
     }
 
     /// Read up to 64 bits as u64.
@@ -2265,6 +2328,7 @@ fn decode_with_subset_frame<T>(
     policy: ReadPolicy,
     decode: impl FnOnce(&mut BitReader<'_>) -> Result<T, String>,
 ) -> Result<T, String> {
+    reader.reference_values.clear();
     let declared_end = if enabled {
         declared_subset_end(reader, expanded)?
     } else {
@@ -2399,6 +2463,7 @@ fn derive_schema(expanded: &[ExpandedItem]) -> Vec<SchemaItem> {
 
     for item in expanded {
         match item {
+            ExpandedItem::ReferenceValue { .. } => {}
             ExpandedItem::Descriptor(_, entry) => {
                 if entry.bit_width == 0 {
                     continue;
@@ -2437,6 +2502,7 @@ fn configure_raw_code_fields(
     let mut schema_index = 0;
     for item in expanded {
         match item {
+            ExpandedItem::ReferenceValue { .. } => {}
             ExpandedItem::Descriptor(descriptor, entry) => {
                 if entry.bit_width == 0 {
                     continue;
@@ -2468,6 +2534,28 @@ fn configure_raw_code_fields(
     Ok(())
 }
 
+fn validate_reference_raw_codes(
+    expanded: &[ExpandedItem],
+    paths: Option<&[String]>,
+) -> Result<(), String> {
+    if paths.is_none() {
+        return Ok(());
+    }
+    for item in expanded {
+        match item {
+            ExpandedItem::ReferenceValue { width, .. } if *width > 0 => {
+                return Err("raw_code_paths cannot represent per-subset reference values from operator 2-03".into());
+            }
+            ExpandedItem::FixedReplication { group, .. }
+            | ExpandedItem::DelayedReplication { group, .. } => {
+                validate_reference_raw_codes(group, paths)?;
+            }
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
 fn apply_raw_code_paths(
     expanded: &[ExpandedItem],
     schema: &mut [SchemaItem],
@@ -2479,6 +2567,7 @@ fn apply_raw_code_paths(
     if paths.is_empty() {
         return Err("raw_code_paths must contain at least one field".into());
     }
+    validate_reference_raw_codes(expanded, Some(paths))?;
     parse_projection_tree(paths, FixedReplicationLayout::Flat)?;
     let requested: HashSet<String> = paths.iter().cloned().collect();
     let mut matched = HashSet::new();
@@ -2718,6 +2807,9 @@ fn stream_subset_uncompressed(
 
     for (item, decode_plan) in expanded.iter().zip(decode_plans) {
         match item {
+            ExpandedItem::ReferenceValue { descriptor, width } => {
+                reader.read_reference(*descriptor, *width)?
+            }
             ExpandedItem::Descriptor(descriptor, entry) => {
                 if entry.bit_width == 0 {
                     continue; // skip zero-width, no schema entry
@@ -2775,8 +2867,9 @@ fn stream_scalar_value(
                 if uses_missing_value(descriptor) && BitReader::is_missing(raw, entry.bit_width) {
                     b.append_null();
                 } else {
-                    let scaled =
-                        (entry.reference_value + raw as i64) as f64 / 10f64.powi(entry.scale);
+                    let scaled = (reader.reference_value(descriptor, entry.reference_value)
+                        + raw as i64) as f64
+                        / 10f64.powi(entry.scale);
                     b.append_value(scaled);
                 }
             }
@@ -2797,7 +2890,12 @@ fn stream_scalar_value(
 /// Avoids repeated string matching and pattern matching in the inner loop.
 #[derive(Debug)]
 enum FieldOp {
+    ReferenceValue {
+        descriptor: u32,
+        width: u32,
+    },
     Numeric {
+        descriptor: u32,
         bit_width: u32,
         scale: i32,
         reference_value: i64,
@@ -2826,6 +2924,12 @@ fn build_decode_plan(group: &[ExpandedItem], schema: &[SchemaItem]) -> DecodePla
     let mut schema_index = 0;
     for item in group {
         match item {
+            ExpandedItem::ReferenceValue { descriptor, width } => {
+                fields.push(FieldOp::ReferenceValue {
+                    descriptor: *descriptor,
+                    width: *width,
+                })
+            }
             ExpandedItem::Descriptor(desc, entry) => {
                 if entry.bit_width == 0 {
                     continue;
@@ -2845,6 +2949,7 @@ fn build_decode_plan(group: &[ExpandedItem], schema: &[SchemaItem]) -> DecodePla
                         }
                     };
                     fields.push(FieldOp::Numeric {
+                        descriptor: *desc,
                         bit_width: entry.bit_width,
                         scale: entry.scale,
                         reference_value: entry.reference_value,
@@ -2873,6 +2978,7 @@ fn build_decode_plans(expanded: &[ExpandedItem], schema: &[SchemaItem]) -> Vec<O
     expanded
         .iter()
         .map(|item| match item {
+            ExpandedItem::ReferenceValue { .. } => None,
             ExpandedItem::FixedReplication { .. } => {
                 unreachable!("flat expansion inlines fixed replication")
             }
@@ -2921,7 +3027,11 @@ fn stream_replication(
             let mut field_idx = 0;
             for op in &decode_plan.fields {
                 match op {
+                    FieldOp::ReferenceValue { descriptor, width } => {
+                        reader.read_reference(*descriptor, *width)?
+                    }
                     FieldOp::Numeric {
+                        descriptor,
                         bit_width,
                         scale,
                         reference_value,
@@ -2945,8 +3055,11 @@ fn stream_replication(
                         } else {
                             match output {
                                 NumericOutput::PhysicalFloat64 => {
-                                    let scaled =
-                                        (*reference_value + raw as i64) as f64 / 10f64.powi(*scale);
+                                    let scaled = (reader
+                                        .reference_value(*descriptor, *reference_value)
+                                        + raw as i64)
+                                        as f64
+                                        / 10f64.powi(*scale);
                                     struct_builder
                                         .field_builder::<Float64Builder>(field_idx)
                                         .ok_or_else(|| {
@@ -2985,6 +3098,9 @@ fn stream_replication(
             let mut field_idx = 0;
             for item in group {
                 match item {
+                    ExpandedItem::ReferenceValue { descriptor, width } => {
+                        reader.read_reference(*descriptor, *width)?
+                    }
                     ExpandedItem::Descriptor(descriptor, entry) => {
                         if entry.bit_width == 0 {
                             continue;
@@ -3027,7 +3143,10 @@ fn stream_replication(
                             } else {
                                 match output {
                                     NumericOutput::PhysicalFloat64 => {
-                                        let scaled = (entry.reference_value + raw as i64) as f64
+                                        let scaled = (reader
+                                            .reference_value(*descriptor, entry.reference_value)
+                                            + raw as i64)
+                                            as f64
                                             / 10f64.powi(entry.scale);
                                         struct_builder
                                             .field_builder::<Float64Builder>(field_idx)
@@ -3111,6 +3230,9 @@ fn stream_nested_struct(
     let mut field_idx = 0;
     for item in group {
         match item {
+            ExpandedItem::ReferenceValue { descriptor, width } => {
+                reader.read_reference(*descriptor, *width)?
+            }
             ExpandedItem::Descriptor(descriptor, entry) => {
                 if entry.bit_width == 0 {
                     continue;
@@ -3136,8 +3258,9 @@ fn stream_nested_struct(
                             })?
                             .append_null();
                     } else {
-                        let scaled =
-                            (entry.reference_value + raw as i64) as f64 / 10f64.powi(entry.scale);
+                        let scaled = (reader.reference_value(*descriptor, entry.reference_value)
+                            + raw as i64) as f64
+                            / 10f64.powi(entry.scale);
                         struct_builder
                             .field_builder::<Float64Builder>(field_idx)
                             .ok_or_else(|| {
@@ -3204,6 +3327,9 @@ fn skip_replication(
 /// Skip a single expanded item (scalar or nested replication).
 fn skip_expanded_item(reader: &mut BitReader, item: &ExpandedItem) -> Result<(), String> {
     match item {
+        ExpandedItem::ReferenceValue { descriptor, width } => {
+            reader.read_reference(*descriptor, *width)?
+        }
         ExpandedItem::Descriptor(_, entry) => {
             reader.skip_bits(entry.bit_width);
         }
@@ -3236,6 +3362,9 @@ fn stream_subset_uncompressed_filtered(
 
     for (item, decode_plan) in expanded.iter().zip(decode_plans) {
         match item {
+            ExpandedItem::ReferenceValue { descriptor, width } => {
+                reader.read_reference(*descriptor, *width)?
+            }
             ExpandedItem::Descriptor(descriptor, entry) => {
                 if entry.bit_width == 0 {
                     continue;
@@ -4294,6 +4423,7 @@ fn derive_structural_schema(
     let mut fixed_names: HashMap<u32, usize> = HashMap::new();
     for item in expanded {
         match item {
+            ExpandedItem::ReferenceValue { .. } => {}
             ExpandedItem::Descriptor(descriptor, entry) => {
                 if entry.bit_width == 0 {
                     continue;
@@ -5300,11 +5430,6 @@ fn is_zero_width(item: &ExpandedItem) -> bool {
     matches!(item, ExpandedItem::Descriptor(_, entry) if entry.bit_width == 0)
 }
 
-#[inline]
-fn physical_value(entry: &TableBEntry, divisor: f64, code: u64) -> f64 {
-    (entry.reference_value + code as i64) as f64 / divisor
-}
-
 /// Step over one compressed item without storing it. Strict mode still
 /// validates IA5 references and rejects IA5 increments.
 fn skip_compressed_item(
@@ -5313,6 +5438,9 @@ fn skip_compressed_item(
     n: usize,
 ) -> Result<(), String> {
     match item {
+        ExpandedItem::ReferenceValue { descriptor, width } => {
+            reader.read_reference(*descriptor, *width)?
+        }
         ExpandedItem::Descriptor(_, entry) if entry.bit_width == 0 => {}
         ExpandedItem::Descriptor(_, entry) if entry.is_string && reader.strict => {
             read_compressed_strings(reader, entry, n, |_, _| {})?
@@ -5383,8 +5511,18 @@ fn count_compressed_occurrences(
 ) -> Result<(), String> {
     let last_list = nodes.iter().rposition(|node| node.has_list);
     let read_past = |position: usize| read_all || last_list.is_some_and(|last| position < last);
-    let mut nodes = nodes.iter().enumerate();
+    let mut nodes = nodes.iter().enumerate().peekable();
     for item in expanded {
+        if let ExpandedItem::ReferenceValue { descriptor, width } = item {
+            if read_all
+                || nodes
+                    .peek()
+                    .is_some_and(|(position, _)| last_list.is_some_and(|last| *position <= last))
+            {
+                reader.read_reference(*descriptor, *width)?;
+            }
+            continue;
+        }
         if is_zero_width(item) {
             continue;
         }
@@ -5500,6 +5638,10 @@ fn count_filtered_list(
         element[0] = 1;
         let mut nodes = children.iter().enumerate();
         for item in group {
+            if let ExpandedItem::ReferenceValue { descriptor, width } = item {
+                reader.read_reference(*descriptor, *width)?;
+                continue;
+            }
             if is_zero_width(item) {
                 continue;
             }
@@ -5508,6 +5650,7 @@ fn count_filtered_list(
                 ExpandedItem::Descriptor(descriptor, entry) if index == filter.key => {
                     element[node.id - items_id] += 1;
                     let divisor = 10f64.powi(entry.scale);
+                    let reference = reader.reference_value(*descriptor, entry.reference_value);
                     let mut last: Option<(Option<u64>, bool)> = None;
                     for_each_compressed_code(
                         reader,
@@ -5520,7 +5663,7 @@ fn count_filtered_list(
                                 _ => {
                                     let keep = code.is_some_and(|code| {
                                         filter.values.contains(&numeric_filter_bits(
-                                            physical_value(entry, divisor, code),
+                                            (reference + code as i64) as f64 / divisor,
                                         ))
                                     });
                                     last = Some((code, keep));
@@ -6046,6 +6189,10 @@ fn decode_compressed_into_slots(
 ) -> Result<(), String> {
     let mut slots = slots.iter_mut();
     for item in expanded {
+        if let ExpandedItem::ReferenceValue { descriptor, width } = item {
+            reader.read_reference(*descriptor, *width)?;
+            continue;
+        }
         if is_zero_width(item) {
             continue;
         }
@@ -6057,6 +6204,7 @@ fn decode_compressed_into_slots(
                 ColumnSlot::Float64 { window, positions },
             ) if !entry.is_string => {
                 let divisor = 10f64.powi(entry.scale);
+                let reference = reader.reference_value(*descriptor, entry.reference_value);
                 place_compressed_codes(
                     reader,
                     entry.bit_width,
@@ -6064,7 +6212,10 @@ fn decode_compressed_into_slots(
                     n,
                     positions.place(kept)?,
                     |index, code| {
-                        window.write(index, code.map(|code| physical_value(entry, divisor, code)))
+                        window.write(
+                            index,
+                            code.map(|code| (reference + code as i64) as f64 / divisor),
+                        )
                     },
                 );
             }
@@ -6325,7 +6476,9 @@ fn compressed_messages_to_columns(
     let read_items = expanded
         .iter()
         .enumerate()
-        .filter(|(_, item)| !is_zero_width(item))
+        .filter(|(_, item)| {
+            !is_zero_width(item) && !matches!(item, ExpandedItem::ReferenceValue { .. })
+        })
         .nth(read_nodes)
         .map_or(expanded.len(), |(index, _)| index);
     let mut columns = allocate_batch_columns(&nodes, &layouts)?;
@@ -6763,6 +6916,7 @@ fn decode_structural_bounded_group(
     } else {
         options
     };
+    validate_reference_raw_codes(&expanded, options.raw_code_paths)?;
     apply_structural_raw_code_paths(&mut schema, options.raw_code_paths)?;
     if let Some(projection) = options.projection {
         validate_structural_paths(&schema, &projection.paths, "Projection")?;
@@ -7145,6 +7299,7 @@ fn collect_effective_occurrences(
     let mut replication_names = HashMap::new();
     for item in expanded {
         match item {
+            ExpandedItem::ReferenceValue { .. } => {}
             ExpandedItem::Descriptor(descriptor, entry) => {
                 if entry.bit_width == 0 {
                     continue;

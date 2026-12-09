@@ -861,6 +861,27 @@ def build_fixed_replication_operator_message() -> bytes:
 PERCENT_CONFIDENCE = WmoField("percent_confidence", 0, 33, 7, "B033007", "percentConfidence", 0, 0, 7, "%")
 
 
+def build_reference_value_message(*, compressed: bool, replicated: bool) -> bytes:
+    """Encode signed reference overrides, retained by 203255 and cleared by 203000."""
+    descriptors = [desc(2, 3, 14), AIR_TEMPERATURE.descriptor, WIND_SPEED.descriptor, desc(2, 3, 255)]
+    if replicated:
+        descriptors.append(desc(1, 1, 2))
+    descriptors.extend([AIR_TEMPERATURE.descriptor, WIND_SPEED.descriptor, desc(2, 3, 0), AIR_TEMPERATURE.descriptor])
+    writer = BitWriter()
+    for subset in range(1 if compressed else 2):
+        for reference in (-1000 - subset * 100, 10 + subset):
+            writer.write_bits((int(reference < 0) << 13) | abs(reference), 14)
+        fields = [(29150 + repeat * 100, 16) for repeat in range(2 if replicated else 1)]
+        fields.extend([(25, 12), (28000, 16)])
+        for raw, width in fields:
+            writer.write_bits(raw, width)
+            if compressed:
+                writer.write_bits(2, 6)
+                writer.write_bits(0, 2)
+                writer.write_bits(1, 2)
+    return bufr_message(descriptors, writer.to_bytes(), num_subsets=2, compressed=compressed)
+
+
 def build_quality_bitmap_message() -> bytes:
     """Build quality information on a data present bitmap, the bitmap reused, then a wind speed.
 

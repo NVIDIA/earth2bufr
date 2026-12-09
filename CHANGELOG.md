@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Support BUFR reference-value redefinition operators (`2-03-YYY`), enabling decoding of affected DWD SYNOP bulletins
+
 ### Changed
 
 ### Deprecated
