@@ -136,6 +136,19 @@ jobs:
           ---
 
           NOTES
+          gh api --paginate "repos/$REPO/releases?per_page=100" \
+            --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))' \
+            > release-tags.txt
+          previous_tag=""
+          while IFS= read -r tag; do
+            [[ "$tag" == "v$VERSION" ]] && break
+            previous_tag="$tag"
+          done < <({ cat release-tags.txt; printf 'v%s\n' "$VERSION"; } | sort -Vu)
+          notes_args=(--generate-notes)
+          if [[ -n "$previous_tag" ]]; then
+            notes_args+=(--notes-start-tag "$previous_tag")
+          fi
+          echo "Release notes baseline: ${previous_tag:-initial release}"
           echo "Release v$VERSION at $SHA with:"; ls dist
           if [[ "$DRY_RUN" == "true" ]]; then
             echo "Dry run: not creating the release"
@@ -148,4 +161,4 @@ jobs:
             --target "$SHA" \
             --title "v$VERSION" \
             --notes-file notes.md \
-            --generate-notes
+            "${notes_args[@]}"
