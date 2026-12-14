@@ -67,6 +67,7 @@ def write(path: Path, tables: dict[str, dict]) -> None:
     """``{key: {"table_b": {descriptor: entry}}}`` (keys may nest), one Table B entry per line."""
 
     def emit(node: dict, indent: str) -> list[str]:
+        """Lines for one level of the nested object; a table_b object gets one entry per line."""
         lines = []
         for i, (key, value) in enumerate(node.items()):
             comma = "," if i < len(node) - 1 else ""
