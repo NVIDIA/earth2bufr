@@ -274,10 +274,13 @@ class SyntheticPrepbufrCase:
         return path
 
 
-def section1_ed4(*, data_category: int = 0) -> bytes:
+def section1_ed4(
+    *, data_category: int = 0, centre: int = 98, master_version: int = 41, local_version: int = 0
+) -> bytes:
     """Build a fixed BUFR Edition 4 Section 1."""
     section = bytearray(_u24(22))
-    section.extend([0, 0, 98, 0, 0, 0, 0, data_category, 0, 0, 41, 0, 0x07, 0xE8, 1, 2, 3, 4, 5])
+    section.extend([0, *centre.to_bytes(2, "big"), 0, 0, 0, 0, data_category, 0, 0])
+    section.extend([master_version, local_version, 0x07, 0xE8, 1, 2, 3, 4, 5])
     assert len(section) == 22
     return bytes(section)
 
@@ -307,12 +310,17 @@ def bufr_message(
     data_category: int = 0,
     compressed: bool = False,
     edition: int = 4,
+    centre: int = 98,
+    master_version: int = 41,
+    local_version: int = 0,
 ) -> bytes:
-    """Build a complete BUFR Edition 3 or Edition 4 message."""
+    """Build a complete BUFR Edition 3 or Edition 4 message; the Section 1 keywords are Edition 4 only."""
     if edition == 3:
         section1 = section1_ed3(data_category=data_category)
     elif edition == 4:
-        section1 = section1_ed4(data_category=data_category)
+        section1 = section1_ed4(
+            data_category=data_category, centre=centre, master_version=master_version, local_version=local_version
+        )
     else:
         raise ValueError(f"Unsupported synthetic BUFR edition: {edition}")
 

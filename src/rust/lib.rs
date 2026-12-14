@@ -49,11 +49,11 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use smallvec::SmallVec;
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::fs;
 use std::mem::MaybeUninit;
 use std::num::NonZeroUsize;
-use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError, RwLock};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, OnceLock, PoisonError, RwLock};
 use std::thread::JoinHandle;
 
 // =============================================================================
@@ -200,6 +200,159 @@ impl TableSet {
             self.table_d.insert(k, v);
         }
         self.message_types.extend(other.message_types);
+    }
+
+    /// Add bundled entries that a message's header selects. An entry replaces
+    /// only a descriptor that is absent or still has its `base` definition, so
+    /// DX-table and caller-supplied definitions keep precedence.
+    fn apply_bundled(&mut self, base: &TableSet, entries: &TableBEntries) {
+        for (descriptor, entry) in entries {
+            let keeps_base = match (self.table_b.get(descriptor), base.table_b.get(descriptor)) {
+                (None, _) => true,
+                (Some(current), Some(original)) => Arc::ptr_eq(current, original),
+                (Some(_), None) => false,
+            };
+            if keeps_base {
+                self.table_b.insert(*descriptor, Arc::clone(entry));
+            }
+        }
+    }
+}
+
+/// Table B entries keyed by F-X-Y descriptor integer.
+type TableBEntries = FxHashMap<u32, Arc<TableBEntry>>;
+
+/// Table B entries from a `{"table_b": {descriptor: entry}}` JSON object.
+fn parse_table_b_object(value: serde_json::Value) -> Result<TableBEntries, String> {
+    #[derive(Deserialize)]
+    struct Tables {
+        #[serde(default)]
+        table_b: HashMap<String, TableBEntry>,
+    }
+    let tables: Tables = serde_json::from_value(value).map_err(|error| error.to_string())?;
+    tables
+        .table_b
+        .into_iter()
+        .map(|(key, mut entry)| {
+            entry.is_string = is_string_units(&entry.units);
+            entry.is_code_or_flag = is_code_or_flag_units(&entry.units);
+            parse_descriptor_key(&key)
+                .map(|descriptor| (descriptor, Arc::new(entry)))
+                .ok_or_else(|| format!("invalid descriptor key {key:?}"))
+        })
+        .collect()
+}
+
+/// Parse `{"<version>": {"table_b": {...}}}`, keyed by numeric version.
+fn parse_versioned_tables<K: std::str::FromStr>(
+    versions: HashMap<String, serde_json::Value>,
+    what: &str,
+) -> Result<Vec<(K, TableBEntries)>, String> {
+    versions
+        .into_iter()
+        .map(|(key, value)| {
+            let version = key
+                .parse()
+                .map_err(|_| format!("Bundled {what}: invalid version {key:?}"))?;
+            let entries = parse_table_b_object(value)
+                .map_err(|error| format!("Bundled {what}, version {key}: {error}"))?;
+            Ok((version, entries))
+        })
+        .collect()
+}
+
+/// Tables bundled with the package that a message selects through its Section 1
+/// header: the Table B entries of its WMO master-table version that differ from
+/// the bundled (latest) table, and the local Table B of its originating centre
+/// and local-table version.
+#[derive(Debug, Default)]
+struct BundledTables {
+    /// Master-table version -> entries that differ from the bundled Table B.
+    /// A message uses the latest listed version at or below its own.
+    master: BTreeMap<u8, TableBEntries>,
+    /// (originating centre, local-table version) -> local Table B entries.
+    local: HashMap<(u16, u8), TableBEntries>,
+}
+
+/// Which bundled tables a data message decodes with, on top of its DX epoch.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+struct TableKey {
+    epoch: usize,
+    /// The master version whose entries apply, when it has any.
+    master: Option<u8>,
+    /// (centre, local-table version) when a bundled local table matches.
+    local: Option<(u16, u8)>,
+}
+
+/// The bundled tables, compiled into the extension and parsed once per process.
+const BUNDLED_MASTER_JSON: &str = include_str!("../earth2bufr/tables/master_overrides.json");
+const BUNDLED_LOCAL_JSON: &str = include_str!("../earth2bufr/tables/local_tables.json");
+static BUNDLED_TABLES: OnceLock<Result<BundledTables, String>> = OnceLock::new();
+static NO_BUNDLED_TABLES: OnceLock<BundledTables> = OnceLock::new();
+
+/// The bundled tables when `enabled`, else an empty set.
+fn select_bundled_tables(enabled: bool) -> Result<&'static BundledTables, String> {
+    if !enabled {
+        return Ok(NO_BUNDLED_TABLES.get_or_init(BundledTables::default));
+    }
+    BUNDLED_TABLES
+        .get_or_init(|| BundledTables::from_json(BUNDLED_MASTER_JSON, BUNDLED_LOCAL_JSON))
+        .as_ref()
+        .map_err(Clone::clone)
+}
+
+impl BundledTables {
+    /// Parse `{"<master version>": {"table_b": {...}}}` and
+    /// `{"<centre>": {"<local version>": {"table_b": {...}}}}`.
+    fn from_json(master_json: &str, local_json: &str) -> Result<Self, String> {
+        let master: HashMap<String, serde_json::Value> = serde_json::from_str(master_json)
+            .map_err(|error| format!("Bundled master-version tables parse error: {error}"))?;
+        let local: HashMap<String, HashMap<String, serde_json::Value>> =
+            serde_json::from_str(local_json)
+                .map_err(|error| format!("Bundled local tables parse error: {error}"))?;
+        let mut tables = Self {
+            master: parse_versioned_tables(master, "master-version tables")?
+                .into_iter()
+                .collect(),
+            local: HashMap::new(),
+        };
+        for (centre, versions) in local {
+            let centre: u16 = centre
+                .parse()
+                .map_err(|_| format!("Bundled local tables: invalid centre {centre:?}"))?;
+            let what = format!("local tables of centre {centre}");
+            for (version, entries) in parse_versioned_tables::<u8>(versions, &what)? {
+                tables.local.insert((centre, version), entries);
+            }
+        }
+        Ok(tables)
+    }
+
+    fn key(&self, epoch: usize, header: &ParsedMessage<'_>) -> TableKey {
+        let master = self
+            .master
+            .range(..=header.master_table_version)
+            .next_back()
+            .filter(|(_, entries)| !entries.is_empty())
+            .map(|(version, _)| *version);
+        let local = (header.center, header.local_table_version);
+        TableKey {
+            epoch,
+            master,
+            local: (header.local_table_version != 0 && self.local.contains_key(&local))
+                .then_some(local),
+        }
+    }
+
+    fn tables(&self, key: &TableKey, epoch_tables: &TableSet, base: &TableSet) -> TableSet {
+        let mut tables = epoch_tables.clone();
+        if let Some(entries) = key.master.and_then(|version| self.master.get(&version)) {
+            tables.apply_bundled(base, entries);
+        }
+        if let Some(entries) = key.local.and_then(|local| self.local.get(&local)) {
+            tables.apply_bundled(base, entries);
+        }
+        tables
     }
 }
 
@@ -1279,24 +1432,13 @@ fn expand_descriptors_inner(
                         result.push(ExpandedItem::Descriptor(desc, Arc::clone(entry)));
                     }
                 } else {
-                    if strict {
-                        return Err(format!(
-                            "Unknown Table B descriptor {} in strict mode",
-                            descriptor_to_string(desc)
-                        ));
-                    }
-                    // Permissive reads keep unknown descriptors as zero-width placeholders.
-                    let placeholder = TableBEntry {
-                        mnemonic: format!("UNKNOWN_{}", descriptor_to_string(desc)).into(),
-                        name: format!("Unknown descriptor {}", descriptor_to_string(desc)),
-                        units: "UNKNOWN".into(),
-                        scale: 0,
-                        reference_value: 0,
-                        bit_width: 0,
-                        is_string: false,
-                        is_code_or_flag: false,
-                    };
-                    result.push(ExpandedItem::Descriptor(desc, Arc::new(placeholder)));
+                    // The width of an unknown element is unknown, so every value
+                    // after it would be read from the wrong bits.
+                    return Err(format!(
+                        "Unknown Table B descriptor {}: its width is unknown, so the values after it \
+                         cannot be located",
+                        descriptor_to_string(desc)
+                    ));
                 }
                 i += 1;
             }
@@ -7087,6 +7229,11 @@ struct BufrFileState {
     epochs: Vec<TableEpoch>,
     /// Message index -> index into `epochs`. `usize::MAX` for DX/empty messages.
     message_epoch: Vec<usize>,
+    /// The table sets data messages decode with: an epoch's tables plus the
+    /// bundled tables its messages' headers select (see `TableKey`).
+    table_sets: Vec<TableSet>,
+    /// Message index -> index into `table_sets`. `usize::MAX` for DX/empty messages.
+    message_tables: Vec<usize>,
     strict: bool,
 }
 
@@ -7098,18 +7245,16 @@ impl BufrFileState {
             .ok_or_else(|| format!("Source message index {message_index} is not a data message"))
     }
 
-    /// Tables in force at the point in the stream where this message sits.
-    ///
-    /// See `TableEpoch`.
+    /// Tables in force for this message: those of its place in the stream (see
+    /// `TableEpoch`) plus the bundled tables its header selects (see `TableKey`).
     fn tables_for(&self, message_index: usize) -> Result<&TableSet, String> {
-        let epoch = self
-            .message_epoch
+        let tables = self
+            .message_tables
             .get(message_index)
             .copied()
             .unwrap_or(usize::MAX);
-        self.epochs
-            .get(epoch)
-            .map(|epoch| &epoch.tables)
+        self.table_sets
+            .get(tables)
             .ok_or_else(|| format!("BUFR message {message_index} has no DX table epoch"))
     }
 
@@ -7485,11 +7630,12 @@ impl BatchPlanner {
         let left = self.state.indexed(left_index)?;
         let right = self.state.indexed(right_index)?;
         // Identical descriptors can still mean different things under different
-        // DX table epochs, so the epoch is part of the decoding identity.
+        // DX table epochs or bundled tables, so the table set is part of the
+        // decoding identity.
         Ok(left.data_category == right.data_category
             && left.is_compressed == right.is_compressed
             && left.descriptors == right.descriptors
-            && self.state.message_epoch[left_index] == self.state.message_epoch[right_index])
+            && self.state.message_tables[left_index] == self.state.message_tables[right_index])
     }
 
     fn take_next_group(&mut self) -> Result<Option<Vec<usize>>, String> {
@@ -7807,7 +7953,7 @@ fn decode_bounded_indices(
 
 /// Data message indices of each `read_bufr` group: per table epoch in stream
 /// order, data categories in `category_filter` order or first appearance, then
-/// each run of one descriptor template within a category.
+/// each run of one descriptor template and table set within a category.
 fn read_bufr_groups(
     state: &BufrFileState,
     category_filter: Option<&[u8]>,
@@ -7841,16 +7987,17 @@ fn read_bufr_groups(
             }
         }
         for category in categories {
-            let mut template: Option<&Vec<u32>> = None;
+            let mut template: Option<(&Vec<u32>, usize)> = None;
             let mut group = Vec::new();
             for (index, indexed) in &messages {
                 if indexed.data_category != category {
                     continue;
                 }
-                if template.is_some_and(|descriptors| descriptors != &indexed.descriptors) {
+                let current = (&indexed.descriptors, state.message_tables[*index]);
+                if template.is_some_and(|previous| previous != current) {
                     groups.push(std::mem::take(&mut group));
                 }
-                template = Some(&indexed.descriptors);
+                template = Some(current);
                 group.push(*index);
             }
             if !group.is_empty() {
@@ -8297,15 +8444,25 @@ fn open_bufr_rust(
     table_d_json: &str,
     local_tables_json: Option<&str>,
     strict: bool,
+    bundled_tables: bool,
 ) -> PyResult<BufrFileHandle> {
     let tables = TableSet::from_json(table_b_json, table_d_json).map_err(PyValueError::new_err)?;
+    let bundled = select_bundled_tables(bundled_tables).map_err(PyValueError::new_err)?;
     let file_path = file_path.to_owned();
     let local_tables_json = local_tables_json.map(str::to_owned);
-    py.allow_threads(|| open_indexed(&file_path, tables, local_tables_json.as_deref(), strict))
-        .map(|state| BufrFileHandle {
-            state: DropWithoutGil(Some(Arc::new(state))),
-        })
-        .map_err(PyValueError::new_err)
+    py.allow_threads(|| {
+        open_indexed(
+            &file_path,
+            tables,
+            local_tables_json.as_deref(),
+            bundled,
+            strict,
+        )
+    })
+    .map(|state| BufrFileHandle {
+        state: DropWithoutGil(Some(Arc::new(state))),
+    })
+    .map_err(PyValueError::new_err)
 }
 
 /// Read the message headers of a file and index its data messages.
@@ -8313,6 +8470,7 @@ fn open_indexed(
     file_path: &str,
     tables: TableSet,
     local_tables_json: Option<&str>,
+    bundled: &BundledTables,
     strict: bool,
 ) -> Result<BufrFileState, String> {
     let read_error = |error| format!("Failed to read file: {error}");
@@ -8337,6 +8495,9 @@ fn open_indexed(
     let mut message_index: Vec<Option<IndexedDataMessage>> = std::iter::repeat_with(|| None)
         .take(messages.len())
         .collect();
+    let mut table_sets = Vec::new();
+    let mut table_keys: HashMap<TableKey, usize> = HashMap::new();
+    let mut message_tables = vec![usize::MAX; messages.len()];
     for (index, message) in messages.iter().enumerate() {
         if quick_data_category(message) == Some(DX_TABLE_DATA_CATEGORY) {
             continue;
@@ -8345,6 +8506,13 @@ fn open_indexed(
             .map_err(|error| format!("Failed to index BUFR message {index}: {error}"))?;
         if parsed.num_subsets == 0 {
             continue;
+        }
+        if let Some(epoch) = epochs.get(message_epoch[index]) {
+            let key = bundled.key(message_epoch[index], &parsed);
+            message_tables[index] = *table_keys.entry(key).or_insert_with(|| {
+                table_sets.push(bundled.tables(&key, &epoch.tables, &tables));
+                table_sets.len() - 1
+            });
         }
         data_message_indices.push(index);
         message_index[index] = Some(IndexedDataMessage {
@@ -8359,11 +8527,10 @@ fn open_indexed(
         let mut validated_templates = HashSet::new();
         for (index, message) in message_index.iter().enumerate() {
             let Some(message) = message else { continue };
-            let epoch = message_epoch[index];
-            if validated_templates.insert((epoch, message.descriptors.clone())) {
-                let tables = epochs
-                    .get(epoch)
-                    .map(|epoch| &epoch.tables)
+            let table_set = message_tables[index];
+            if validated_templates.insert((table_set, message.descriptors.clone())) {
+                let tables = table_sets
+                    .get(table_set)
                     .ok_or_else(|| format!("BUFR message {index} has no DX table epoch"))?;
                 expand_descriptors(
                     &message.descriptors,
@@ -8385,6 +8552,8 @@ fn open_indexed(
         message_index,
         epochs,
         message_epoch,
+        table_sets,
+        message_tables,
         strict,
     })
 }
