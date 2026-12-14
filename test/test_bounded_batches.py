@@ -1506,7 +1506,6 @@ def _operator_message(operator: tuple[int, int, int]) -> bytes:
 # Operators that read bits from Section 4 or change the widths of later elements, and unassigned 2-10.
 # The 2-2x-255 markers are listed because _operator_message defines no bitmap for them to read.
 BIT_CHANGING_OPERATORS = [
-    (2, 8, 10),
     (2, 9, 32),
     (2, 10, 0),
     (2, 21, 1),
@@ -1580,6 +1579,55 @@ def test_operators_without_data_bits_decode_permissively_and_fail_strict(tmp_pat
     else:
         with pytest.raises(ValueError, match=f"(Unsupported|Invalid) operator {desc_name(*operator)}"):
             earth2bufr.open_bufr(path, strict=True)
+
+
+@pytest.mark.rust
+@pytest.mark.parametrize(
+    ("operators", "text"),
+    [([(2, 8, 12)], "ABCDEFGHIJKL"), ([(2, 8, 12), (2, 8, 0)], "XY123456")],
+    ids=["2-08-012", "2-08-000"],
+)
+def test_ia5_width_operator_sets_and_cancels_string_width(tmp_path: Path, operators, text):
+    """2-08-YYY reads the next CCITT IA5 element as YYY characters; 2-08-000 restores the Table B width."""
+    import earth2bufr
+
+    writer = BitWriter()
+    writer.write_bits(int.from_bytes(text.encode(), "big"), 8 * len(text))
+    writer.write_bits(AIR_TEMPERATURE.encode_raw(281.5), AIR_TEMPERATURE.bit_width)
+    descriptors = [desc(*operator) for operator in operators]
+    descriptors += [AIRCRAFT_FLIGHT_NUMBER.descriptor, AIR_TEMPERATURE.descriptor]
+    path = _write_messages(tmp_path, "ia5_width.bufr", [bufr_message(descriptors, writer.to_bytes(), num_subsets=1)])
+    for strict in (False, True):
+        with earth2bufr.open_bufr(path, strict=strict) as source:
+            batch = next(source.iter_batches())
+        assert _column(batch, "B001006").to_pylist() == [text]
+        assert _column(batch, "B012101").to_pylist() == [281.5]
+
+
+@pytest.mark.rust
+def test_ia5_width_operator_applies_to_compressed_strings(tmp_path: Path):
+    """In a compressed message, 2-08-012 sets both the IA5 reference and each subset's increment to 12 bytes."""
+    import earth2bufr
+
+    names, temperatures = ["ABCDEFGHIJKL", "MNOPQRSTUVWX"], [281.5, 279.0]
+    writer = BitWriter()
+    writer.write_bits(0, 8 * 12)  # string reference
+    writer.write_bits(12, 6)  # increment width in bytes
+    for name in names:
+        writer.write_ascii(name, 12)
+    raw = [AIR_TEMPERATURE.encode_raw(temperature) for temperature in temperatures]
+    writer.write_bits(min(raw), AIR_TEMPERATURE.bit_width)
+    width = max(value - min(raw) for value in raw).bit_length()
+    writer.write_bits(width, 6)
+    for value in raw:
+        writer.write_bits(value - min(raw), width)
+    descriptors = [desc(2, 8, 12), AIRCRAFT_FLIGHT_NUMBER.descriptor, desc(2, 8, 0), AIR_TEMPERATURE.descriptor]
+    message = bufr_message(descriptors, writer.to_bytes(), num_subsets=2, compressed=True)
+    path = _write_messages(tmp_path, "ia5_width_compressed.bufr", [message])
+    with earth2bufr.open_bufr(path) as source:
+        batch = next(source.iter_batches())
+    assert _column(batch, "B001006").to_pylist() == names
+    assert _column(batch, "B012101").to_pylist() == temperatures
 
 
 @pytest.mark.rust

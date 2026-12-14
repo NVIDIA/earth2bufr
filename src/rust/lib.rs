@@ -340,6 +340,8 @@ struct OperatorState {
     associated_field_stack: Vec<u32>,
     /// Increase scale/width from operator 207 (Y value, 0 means inactive)
     increase_scale_width_y: u32,
+    /// CCITT IA5 width in characters from operator 208 (0 means inactive)
+    ia5_width_chars: u32,
     /// Replication groups being expanded around the current descriptor.
     replication_depth: usize,
     /// Table D sequences inlined so far in this template.
@@ -1268,6 +1270,11 @@ fn expand_descriptors_inner(
                         }
 
                         result.push(ExpandedItem::Descriptor(desc, Arc::new(modified)));
+                    } else if entry.is_string && state.ia5_width_chars > 0 {
+                        // Operator 2-08-YYY replaces the width of CCITT IA5 elements.
+                        let mut modified = (**entry).clone();
+                        modified.bit_width = state.ia5_width_chars * 8;
+                        result.push(ExpandedItem::Descriptor(desc, Arc::new(modified)));
                     } else {
                         result.push(ExpandedItem::Descriptor(desc, Arc::clone(entry)));
                     }
@@ -1494,6 +1501,11 @@ fn expand_descriptors_inner(
                         } else {
                             state.increase_scale_width_y = y;
                         }
+                    }
+                    8 => {
+                        // Change the width of CCITT IA5 elements to Y characters;
+                        // 2-08-000 cancels.
+                        state.ia5_width_chars = y;
                     }
                     23 | 24 | 25 | 32 if y == 255 => {
                         expand_bitmap_marker(desc, result, scope)?;
