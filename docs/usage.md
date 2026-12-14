@@ -262,9 +262,11 @@ with earth2bufr.open_bufr(path, strict=True) as source:
 
 Operators the decoder does not apply fail in both modes when they read Section 4
 bits or change the widths of later elements: `2-03-YYY` reference value
-definitions (YYY > 0) and `2-03-255`, `2-08`, `2-09`, `2-21`, and any other
+definitions (YYY > 0) and `2-03-255`, `2-09`, `2-21`, and any other
 operator outside the lists below. `2-03-000` (end of reference value changes)
 and `2-05-000` (zero characters) occupy no bits and decode in both modes.
+`2-08-YYY` sets the width of the CCITT IA5 elements that follow to YYY
+characters until `2-08-000`, and decodes in both modes.
 
 A Table D sequence that contains itself, directly or inside a replicated group,
 is a malformed table: it raises `ValueError` in both modes, naming the sequence

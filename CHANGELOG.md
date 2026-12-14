@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Support BUFR reference-value redefinition operators (`2-03-YYY`), enabling decoding of affected DWD SYNOP bulletins
+- Support the CCITT IA5 width operator (`2-08-YYY`), used by NCEP `sfcshp` buoy (NC001102) and `saldrn` dumps
 
 ### Changed
 
