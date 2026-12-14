@@ -525,13 +525,18 @@ def open_bufr(
     file_path : str or Path
         BUFR file to open.
     table_b_json, table_d_json : str, optional
-        WMO Table B/D JSON. The bundled tables are used by default.
+        WMO Table B/D JSON. The bundled tables are used by default. With them,
+        each message also decodes with the local Table B of its originating
+        centre and local-table version when one is bundled
+        (``tables/local_tables.json``).
     local_tables_json : str, optional
-        Table overrides applied after embedded DX tables.
+        Table overrides applied after embedded DX tables, to every message.
     strict : bool, default False
         Reject unknown descriptors and unsupported operators when opening, and
         while decoding reject non-printable IA5, compressed IA5 increments,
-        BYTCNT subset frames that overrun, and reads past Section 4.
+        BYTCNT subset frames that overrun, and reads past Section 4. Without
+        it, unknown descriptors and unsupported operators fail when the
+        messages that use them are decoded.
 
     Returns
     -------
@@ -541,11 +546,14 @@ def open_bufr(
     path = Path(file_path)
     if not path.exists():
         raise FileNotFoundError(f"BUFR file not found: {path}")
+    # The tables each message selects by its header (tables/local_tables.json) are compiled into
+    # the extension and extend the default Table B only.
+    bundled_tables = table_b_json is None
     if table_b_json is None or table_d_json is None:
         default_b, default_d = _load_default_tables()
         table_b_json = table_b_json or default_b
         table_d_json = table_d_json or default_d
-    handle = _get_lib().open_bufr_rust(str(path), table_b_json, table_d_json, local_tables_json, strict)
+    handle = _get_lib().open_bufr_rust(str(path), table_b_json, table_d_json, local_tables_json, strict, bundled_tables)
     return BufrFile(path, handle)
 
 

@@ -1477,20 +1477,23 @@ def test_unknown_nested_projection_is_rejected(tmp_path: Path):
 
 
 @pytest.mark.rust
-def test_strict_open_rejects_unknown_table_b_descriptor(tmp_path: Path):
-    """Strict indexing fails before a zero-width placeholder can decode."""
+def test_unknown_table_b_descriptor_fails_in_both_modes(tmp_path: Path):
+    """An element of unknown width would misalign every value after it: permissive decoding
+    fails on the message, strict indexing at open."""
     import earth2bufr
 
-    message = bufr_message(
-        [desc(0, 63, 255)],
-        b"",
-        num_subsets=1,
-    )
+    writer = BitWriter()
+    writer.write_bits(0, 8)
+    writer.write_bits(AIR_TEMPERATURE.encode_raw(281.5), AIR_TEMPERATURE.bit_width)
+    message = bufr_message([desc(0, 63, 255), AIR_TEMPERATURE.descriptor], writer.to_bytes(), num_subsets=1)
     path = _write_messages(tmp_path, "unknown_descriptor.bufr", [message])
 
-    with earth2bufr.open_bufr(path) as source:
-        assert next(source.iter_batches()).num_rows == 1
-    with pytest.raises(ValueError, match="Unknown Table B descriptor 0-63-255"):
+    match = "Unknown Table B descriptor 0-63-255"
+    with earth2bufr.open_bufr(path) as source, pytest.raises(ValueError, match=match):
+        list(source.iter_batches())
+    with pytest.raises(ValueError, match=match):
+        earth2bufr.read_bufr(path)
+    with pytest.raises(ValueError, match=match):
         earth2bufr.open_bufr(path, strict=True)
 
 

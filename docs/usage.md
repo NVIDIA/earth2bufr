@@ -260,6 +260,10 @@ with earth2bufr.open_bufr(path, strict=True) as source:
     ...
 ```
 
+An unknown Table B descriptor fails in both modes: its width is unknown, so
+none of the values after it can be located. Without `strict=True` the error is
+raised when a message that uses it is decoded.
+
 Operators the decoder does not apply fail in both modes when they read Section 4
 bits or change the widths of later elements: `2-03-YYY` reference value
 definitions (YYY > 0) and `2-03-255`, `2-08`, `2-09`, `2-21`, and any other
@@ -520,3 +524,15 @@ batches = earth2bufr.read_bufr(
     local_tables_json=local_json
 )
 ```
+
+### Bundled local tables
+
+With the default tables, each message also decodes with the local Table B of
+its originating centre and local-table version (Section 1), when one is bundled
+in `tables/local_tables.json`: today DWD (centre 78), local versions 1-8, from
+ecCodes. A message that declares no local version, or one that is not bundled,
+gets no local entries. A bundled entry never replaces a definition from a DX
+table or from `local_tables_json`, and passing `table_b_json` turns the bundled
+local tables off. The file is compiled into the extension:
+`tools/generate_local_tables.py` regenerates it from an ecCodes checkout, and
+the extension must then be rebuilt.
