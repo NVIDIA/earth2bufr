@@ -21,7 +21,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
-from synthetic.builders import AIR_TEMPERATURE, YEAR, BitWriter, bufr_message, desc
+from synthetic.builders import AIR_TEMPERATURE, YEAR, BitWriter, _dx_table_b_entry, bufr_message, desc
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -180,3 +180,53 @@ def test_caller_tables_take_precedence_over_master_version_entries(tmp_path: Pat
     path = _write(tmp_path, _radiation_message(13, 70000, 17))
     with earth2bufr.open_bufr(path, table_b_json=table_b, table_d_json=table_d) as source:
         assert _values(list(source.iter_batches()), "B014002") == [4464000.0, 4464000.0]
+
+
+@pytest.mark.rust
+@pytest.mark.parametrize(
+    ("master_version", "width", "raw", "value"),
+    [(1, 12, 3000, 952000.0), (10, 12, 3000, 952000.0), (50, 17, 70000, 4464000.0)],
+    ids=["v1-uses-v0", "v10-uses-v6", "v50-uses-bundled"],
+)
+def test_master_version_without_a_table_uses_the_latest_earlier_one(
+    tmp_path: Path, master_version: int, width: int, raw: int, value: float
+):
+    """Versions ecCodes does not define take the latest listed version below them; later ones the bundled table."""
+    import earth2bufr
+
+    path = _write(tmp_path, _radiation_message(master_version, raw, width))
+    assert _values(earth2bufr.read_bufr(path), "B014002") == [value, value]
+    assert _values(earth2bufr.read_bufr(path), "B012101") == [281.5, 279.0]
+
+
+def _dx_message(entries: list[tuple[int, int, int, str, int, int]]) -> bytes:
+    """An NCEP DX table message defining the given Table B entries (descriptor, mnemonic, width, reference)."""
+    payload = bytearray([0, len(entries)])
+    for f, x, y, mnemonic, width, reference in entries:
+        payload += _dx_table_b_entry(f, x, y, mnemonic, "DX definition", "NUMERIC", 0, reference, width)
+    payload.append(0)
+    return bufr_message([], bytes(payload), num_subsets=1, data_category=11)
+
+
+@pytest.mark.rust
+def test_dx_table_definitions_take_precedence_over_bundled_tables(tmp_path: Path):
+    """A descriptor a DX block defines keeps that definition, even where the message's master or local version
+    selects a bundled entry for it."""
+    import earth2bufr
+
+    dx = _dx_message([(0, 14, 2, "DXRAD", 10, 0), (0, 20, 237, "DXVIS", 10, 0)])
+    writer = BitWriter()
+    for radiation, visibility in ((700, 900), (701, 901)):
+        writer.write_bits(radiation, 10)
+        writer.write_bits(visibility, 10)
+        writer.write_bits(AIR_TEMPERATURE.encode_raw(281.5), AIR_TEMPERATURE.bit_width)
+    descriptors = [RADIATION, OPTICAL_RANGE, AIR_TEMPERATURE.descriptor]
+    data = bufr_message(
+        descriptors, writer.to_bytes(), num_subsets=2, data_category=0, centre=DWD, master_version=13, local_version=8
+    )
+    path = _write(tmp_path, dx, data)
+    with earth2bufr.open_bufr(path) as source:
+        batches = list(source.iter_batches())
+    assert _values(batches, "DXRAD") == [700, 701]
+    assert _values(batches, "DXVIS") == [900, 901]
+    assert _values(batches, "B012101") == [281.5, 281.5]
