@@ -534,7 +534,7 @@ defines (0, 2, 6 and 13-44), the entries that differ from it. Version 13, for
 example, encodes 0-14-002 in 12 bits where later versions use 17. A message
 uses the entries of the latest listed version at or below its own, so
 versions 7-12, which ecCodes does not define, use version 6.
-`tools/generate_master_overrides.py` regenerates the file.
+`tools/generate_bundled_tables.py` regenerates the file.
 
 With the default tables, each message also decodes with the local Table B of
 its originating centre and local-table version (Section 1), when one is bundled
@@ -543,5 +543,5 @@ ecCodes. A message that declares no local version, or one that is not bundled,
 gets no local entries. A bundled entry never replaces a definition from a DX
 table or from `local_tables_json`, and passing `table_b_json` turns the bundled
 local tables off. The file is compiled into the extension:
-`tools/generate_local_tables.py` regenerates it from an ecCodes checkout, and
+`tools/generate_bundled_tables.py` regenerates it from an ecCodes checkout, and
 the extension must then be rebuilt.
