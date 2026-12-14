@@ -1605,6 +1605,32 @@ def test_ia5_width_operator_sets_and_cancels_string_width(tmp_path: Path, operat
 
 
 @pytest.mark.rust
+def test_ia5_width_operator_applies_to_compressed_strings(tmp_path: Path):
+    """In a compressed message, 2-08-012 sets both the IA5 reference and each subset's increment to 12 bytes."""
+    import earth2bufr
+
+    names, temperatures = ["ABCDEFGHIJKL", "MNOPQRSTUVWX"], [281.5, 279.0]
+    writer = BitWriter()
+    writer.write_bits(0, 8 * 12)  # string reference
+    writer.write_bits(12, 6)  # increment width in bytes
+    for name in names:
+        writer.write_ascii(name, 12)
+    raw = [AIR_TEMPERATURE.encode_raw(temperature) for temperature in temperatures]
+    writer.write_bits(min(raw), AIR_TEMPERATURE.bit_width)
+    width = max(value - min(raw) for value in raw).bit_length()
+    writer.write_bits(width, 6)
+    for value in raw:
+        writer.write_bits(value - min(raw), width)
+    descriptors = [desc(2, 8, 12), AIRCRAFT_FLIGHT_NUMBER.descriptor, desc(2, 8, 0), AIR_TEMPERATURE.descriptor]
+    message = bufr_message(descriptors, writer.to_bytes(), num_subsets=2, compressed=True)
+    path = _write_messages(tmp_path, "ia5_width_compressed.bufr", [message])
+    with earth2bufr.open_bufr(path) as source:
+        batch = next(source.iter_batches())
+    assert _column(batch, "B001006").to_pylist() == names
+    assert _column(batch, "B012101").to_pylist() == temperatures
+
+
+@pytest.mark.rust
 def test_ia5_missing_is_null_and_blank_stays_blank(tmp_path: Path):
     """All-ones IA5 decodes as null in strict and permissive mode; a genuine blank stays blank."""
     import earth2bufr
