@@ -525,7 +525,16 @@ batches = earth2bufr.read_bufr(
 )
 ```
 
-### Bundled local tables
+### Bundled master-version and local tables
+
+With the default tables, each message decodes with the Table B of the WMO
+master-table version it declares in Section 1. The bundled `table_b.json` is
+version 44; `tables/master_overrides.json` lists, for every version ecCodes
+defines (0, 2, 6 and 13-44), the entries that differ from it. Version 13, for
+example, encodes 0-14-002 in 12 bits where later versions use 17. A message
+uses the entries of the latest listed version at or below its own, so
+versions 7-12, which ecCodes does not define, use version 6.
+`tools/generate_master_overrides.py` regenerates the file.
 
 With the default tables, each message also decodes with the local Table B of
 its originating centre and local-table version (Section 1), when one is bundled

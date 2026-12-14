@@ -526,8 +526,10 @@ def open_bufr(
         BUFR file to open.
     table_b_json, table_d_json : str, optional
         WMO Table B/D JSON. The bundled tables are used by default. With them,
-        each message also decodes with the local Table B of its originating
-        centre and local-table version when one is bundled
+        each message also decodes with the Table B entries of its WMO
+        master-table version that differ from the latest
+        (``tables/master_overrides.json``), and with the local Table B of its
+        originating centre and local-table version when one is bundled
         (``tables/local_tables.json``).
     local_tables_json : str, optional
         Table overrides applied after embedded DX tables, to every message.
@@ -546,8 +548,8 @@ def open_bufr(
     path = Path(file_path)
     if not path.exists():
         raise FileNotFoundError(f"BUFR file not found: {path}")
-    # The tables each message selects by its header (tables/local_tables.json) are compiled into
-    # the extension and extend the default Table B only.
+    # The tables each message selects by its header (tables/master_overrides.json, local_tables.json)
+    # are compiled into the extension and extend the default Table B only.
     bundled_tables = table_b_json is None
     if table_b_json is None or table_d_json is None:
         default_b, default_d = _load_default_tables()

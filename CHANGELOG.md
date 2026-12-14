@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Support BUFR reference-value redefinition operators (`2-03-YYY`), enabling decoding of affected DWD SYNOP bulletins
 - Bundle the DWD (centre 78) local Table B, versions 1-8, chosen per message by centre and local-table version
+- Decode each message with the Table B of its WMO master-table version (bundled from ecCodes, versions 0-44)
 
 ### Changed
 

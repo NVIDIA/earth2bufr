@@ -14,7 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Bundled local tables chosen per message by originating centre and local-table version."""
+"""Bundled tables chosen per message: master-table version entries and per-centre local tables."""
 
 from __future__ import annotations
 
@@ -132,3 +132,51 @@ def test_caller_tables_take_precedence_over_bundled_tables(tmp_path: Path):
         pytest.raises(ValueError, match=f"{UNKNOWN} 0-20-237"),
     ):
         list(source.iter_batches())
+
+
+# 0-14-002 long-wave radiation: 12 bits, reference -2048 in master version 13; 17 bits, reference -65536 from 14.
+RADIATION = desc(0, 14, 2)
+
+
+def _radiation_message(master_version: int, raw: int, width: int) -> bytes:
+    writer = BitWriter()
+    for year, temperature in ((2024, 281.5), (2025, 279.0)):
+        writer.write_bits(YEAR.encode_raw(year), YEAR.bit_width)
+        writer.write_bits(raw, width)
+        writer.write_bits(AIR_TEMPERATURE.encode_raw(temperature), AIR_TEMPERATURE.bit_width)
+    descriptors = [YEAR.descriptor, RADIATION, AIR_TEMPERATURE.descriptor]
+    return bufr_message(descriptors, writer.to_bytes(), num_subsets=2, master_version=master_version)
+
+
+@pytest.mark.rust
+@pytest.mark.parametrize("strict", [False, True])
+def test_each_message_decodes_with_its_master_table_version(tmp_path: Path, strict: bool):
+    """A version-13 message reads 0-14-002 as 12 bits; a version-41 message in the same file as 17."""
+    import earth2bufr
+
+    v13 = _radiation_message(13, 3000, 12)  # (3000 - 2048) * 1000 J m-2
+    v41 = _radiation_message(41, 70000, 17)  # (70000 - 65536) * 1000 J m-2
+    path = _write(tmp_path, v13, v41, v13)
+    with earth2bufr.open_bufr(path, strict=strict) as source:
+        batches = list(source.iter_batches())
+    assert _values(batches, "B014002") == [952000.0] * 2 + [4464000.0] * 2 + [952000.0] * 2
+    assert _values(batches, "B012101") == [281.5, 279.0] * 3
+    assert _values(earth2bufr.read_bufr(path, strict=strict), "B014002") == _values(batches, "B014002")
+
+
+@pytest.mark.rust
+def test_caller_tables_take_precedence_over_master_version_entries(tmp_path: Path):
+    """A local_tables_json entry replaces the bundled one; custom Table B JSON decodes version 13 as given."""
+    import earth2bufr
+    from earth2bufr import _load_default_tables, create_local_tables
+
+    entry = {"mnemonic": "MYRAD", "name": "Radiation", "units": "J M-2", "scale": 0, "reference_value": 0}
+    local = create_local_tables(table_b_overrides={"0-14-002": {**entry, "bit_width": 10}})
+    path = _write(tmp_path, _radiation_message(13, 1000, 10))
+    with earth2bufr.open_bufr(path, local_tables_json=local) as source:
+        assert _values(list(source.iter_batches()), "MYRAD") == [1000.0, 1000.0]
+
+    table_b, table_d = _load_default_tables()
+    path = _write(tmp_path, _radiation_message(13, 70000, 17))
+    with earth2bufr.open_bufr(path, table_b_json=table_b, table_d_json=table_d) as source:
+        assert _values(list(source.iter_batches()), "B014002") == [4464000.0, 4464000.0]

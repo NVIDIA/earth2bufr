@@ -1,0 +1,2574 @@
+{
+ "0": {
+  "table_b": {
+   "001022": {
+    "bit_width": 160,
+    "mnemonic": "B001022",
+    "name": "VULCANO NAME",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "004024": {
+    "bit_width": 11,
+    "mnemonic": "B004024",
+    "name": "TIME PERIOD OR DISPLACEMENT",
+    "reference_value": -1024,
+    "scale": 0,
+    "units": "H"
+   },
+   "007190": {
+    "bit_width": 12,
+    "mnemonic": "B007190",
+    "name": "HEIGHT INCREMENT",
+    "reference_value": -1024,
+    "scale": 1,
+    "units": "M"
+   },
+   "010062": {
+    "bit_width": 10,
+    "mnemonic": "B010062",
+    "name": "24 HOUR PRESSURE CHANGE",
+    "reference_value": -500,
+    "scale": -1,
+    "units": "PA"
+   },
+   "013005": {
+    "bit_width": 7,
+    "mnemonic": "B013005",
+    "name": "VAPOUR DENSITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "KG M-3"
+   },
+   "013011": {
+    "bit_width": 14,
+    "mnemonic": "B013011",
+    "name": "TOTAL PRECIPITATION/TOTAL WATER EQUIVALENT",
+    "reference_value": -1,
+    "scale": 4,
+    "units": "KG M-2"
+   },
+   "013012": {
+    "bit_width": 12,
+    "mnemonic": "B013012",
+    "name": "DEPTH OF FRESH SNOW",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "M"
+   },
+   "013013": {
+    "bit_width": 16,
+    "mnemonic": "B013013",
+    "name": "TOTAL SNOW DEPTH",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "M"
+   },
+   "013014": {
+    "bit_width": 12,
+    "mnemonic": "B013014",
+    "name": "RAINFALL/WATER EQUIVALENT OF SNOW (AVERAGE RATE)",
+    "reference_value": 0,
+    "scale": 7,
+    "units": "KG M-2 S-1"
+   },
+   "013015": {
+    "bit_width": 10,
+    "mnemonic": "B013015",
+    "name": "SNOWFALL (AVERAGE RATE)",
+    "reference_value": 0,
+    "scale": 1,
+    "units": "M/S"
+   },
+   "013016": {
+    "bit_width": 7,
+    "mnemonic": "B013016",
+    "name": "PRECIPITABLE WATER",
+    "reference_value": 0,
+    "scale": 3,
+    "units": "KG M-2"
+   },
+   "013019": {
+    "bit_width": 14,
+    "mnemonic": "B013019",
+    "name": "TOTAL PRECIPITATION PAST 1 HOUR",
+    "reference_value": -1,
+    "scale": 4,
+    "units": "KG M-2"
+   },
+   "013020": {
+    "bit_width": 14,
+    "mnemonic": "B013020",
+    "name": "TOTAL PRECIPITATION PAST 3 HOURS",
+    "reference_value": -1,
+    "scale": 4,
+    "units": "KG M-2"
+   },
+   "013021": {
+    "bit_width": 14,
+    "mnemonic": "B013021",
+    "name": "TOTAL PRECIPITATION PAST 6 HOURS",
+    "reference_value": -1,
+    "scale": 4,
+    "units": "KG M-2"
+   },
+   "013022": {
+    "bit_width": 14,
+    "mnemonic": "B013022",
+    "name": "TOTAL PRECIPITATION PAST 12 HOURS",
+    "reference_value": -1,
+    "scale": 4,
+    "units": "KG M-2"
+   },
+   "013023": {
+    "bit_width": 14,
+    "mnemonic": "B013023",
+    "name": "TOTAL PRECIPITATION PAST 24 HOURS",
+    "reference_value": -1,
+    "scale": 4,
+    "units": "KG M-2"
+   },
+   "013031": {
+    "bit_width": 7,
+    "mnemonic": "B013031",
+    "name": "EVAPOTRANSPIRATION",
+    "reference_value": 0,
+    "scale": 3,
+    "units": "KG M-2"
+   },
+   "013032": {
+    "bit_width": 8,
+    "mnemonic": "B013032",
+    "name": "EVAPORATION/EVAPOTRANSPIRATION",
+    "reference_value": 0,
+    "scale": 4,
+    "units": "KG M-2"
+   },
+   "014001": {
+    "bit_width": 12,
+    "mnemonic": "B014001",
+    "name": "LONG-WAVE RADIATION,INTEGRATED OVER 24 HOURS",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014002": {
+    "bit_width": 12,
+    "mnemonic": "B014002",
+    "name": "LONG-WAVE RADIATION,INTEGRATED OVER PERIOD SPECIFIED",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014003": {
+    "bit_width": 12,
+    "mnemonic": "B014003",
+    "name": "SHORT-WAVE RADIATION,INTEGRATED OVER 24 HOURS",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014004": {
+    "bit_width": 12,
+    "mnemonic": "B014004",
+    "name": "SHORT-WAVE RADIATION,INTEGRATED OVER PERIOD SPECIFIED",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014011": {
+    "bit_width": 12,
+    "mnemonic": "B014011",
+    "name": "NET LONG-WAVE RADIATION,INTEGRATED OVER 24 HOURS",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014012": {
+    "bit_width": 12,
+    "mnemonic": "B014012",
+    "name": "NET LONG-WAVE RADIATION,INTEGRATED OVER PERIOD SPECIFIED",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014013": {
+    "bit_width": 12,
+    "mnemonic": "B014013",
+    "name": "NET SHORT-WAVE RADIATION,INTEGRATED OVER 24 HOURS",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014014": {
+    "bit_width": 12,
+    "mnemonic": "B014014",
+    "name": "NET SHORT-WAVE RADIATION,INTEGRATED OVER PERIOD SPECIFIED",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014017": {
+    "bit_width": 12,
+    "mnemonic": "B014017",
+    "name": "INSTANTANEOUS LONG-WAVE RADIATION",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014018": {
+    "bit_width": 12,
+    "mnemonic": "B014018",
+    "name": "INSTANTANEOUS SHORT-WAVE RADIATION",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014031": {
+    "bit_width": 6,
+    "mnemonic": "B014031",
+    "name": "TOTAL SUNSHINE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "MIN"
+   },
+   "020003": {
+    "bit_width": 8,
+    "mnemonic": "B020003",
+    "name": "PRESENT WEATHER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "020004": {
+    "bit_width": 4,
+    "mnemonic": "B020004",
+    "name": "PAST WEATHER (1)",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "020005": {
+    "bit_width": 4,
+    "mnemonic": "B020005",
+    "name": "PAST WEATHER (2)",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "021017": {
+    "bit_width": 8,
+    "mnemonic": "B021017",
+    "name": "DOPPLER VELOCITY SPECTRAL WIDTH",
+    "reference_value": -4096,
+    "scale": 1,
+    "units": "M/S"
+   },
+   "022004": {
+    "bit_width": 12,
+    "mnemonic": "B022004",
+    "name": "DIRECTION OF CURRENT",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "DEG"
+   },
+   "022062": {
+    "bit_width": 14,
+    "mnemonic": "B022062",
+    "name": "SALINITY",
+    "reference_value": 0,
+    "scale": 3,
+    "units": "%"
+   },
+   "022191": {
+    "bit_width": 20,
+    "mnemonic": "B022191",
+    "name": "SPECTRAL DENSITY",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "M2 RAD-1 S"
+   },
+   "025030": {
+    "bit_width": 8,
+    "mnemonic": "B025030",
+    "name": "SIGNAL TO NOISE RATIO",
+    "reference_value": -32,
+    "scale": 0,
+    "units": "DB"
+   },
+   "031192": {
+    "bit_width": 1,
+    "mnemonic": "B031192",
+    "name": "DATA PRESENT INDICATOR",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "FLAG TABLE"
+   },
+   "033001": {
+    "bit_width": 1,
+    "mnemonic": "B033001",
+    "name": "QUALITY INFORMATION AS A 1 BIT FLAG",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "FLAG TABLE"
+   },
+   "033004": {
+    "bit_width": 4,
+    "mnemonic": "B033004",
+    "name": "QUALITY INFORMATION AS A 4 BIT FLAG",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "FLAG TABLE"
+   },
+   "033191": {
+    "bit_width": 2,
+    "mnemonic": "B033191",
+    "name": "ECMWF WAM QC INDICATOR",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "063191": {
+    "bit_width": 8,
+    "mnemonic": "B063191",
+    "name": "Q/C APPLICATION",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "063192": {
+    "bit_width": 7,
+    "mnemonic": "B063192",
+    "name": "% CONFIDENCE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "%"
+   }
+  }
+ },
+ "13": {
+  "table_b": {
+   "002098": {
+    "bit_width": 4,
+    "mnemonic": "B002098",
+    "name": "TYPE OF WAVE SENSOR",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "012073": {
+    "bit_width": 16,
+    "mnemonic": "B012073",
+    "name": "TEMPERATURE",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "K"
+   },
+   "014001": {
+    "bit_width": 12,
+    "mnemonic": "B014001",
+    "name": "LONG-WAVE RADIATION, INTEGRATED OVER 24 HOURS",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014002": {
+    "bit_width": 12,
+    "mnemonic": "B014002",
+    "name": "LONG-WAVE RADIATION, INTEGRATED OVER PERIOD SPECIFIED",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014003": {
+    "bit_width": 12,
+    "mnemonic": "B014003",
+    "name": "SHORT-WAVE RADIATION, INTEGRATED OVER 24 HOURS",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014004": {
+    "bit_width": 12,
+    "mnemonic": "B014004",
+    "name": "SHORT-WAVE RADIATION, INTEGRATED OVER PERIOD SPECIFIED",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014011": {
+    "bit_width": 12,
+    "mnemonic": "B014011",
+    "name": "NET LONG-WAVE RADIATION, INTEGRATED OVER 24 HOURS",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014012": {
+    "bit_width": 12,
+    "mnemonic": "B014012",
+    "name": "NET LONG-WAVE RADIATION, INTEGRATED OVER PERIOD SPECIFIED",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014013": {
+    "bit_width": 12,
+    "mnemonic": "B014013",
+    "name": "NET SHORT-WAVE RADIATION, INTEGRATED OVER 24 HOURS",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014014": {
+    "bit_width": 12,
+    "mnemonic": "B014014",
+    "name": "NET SHORT-WAVE RADIATION, INTEGRATED OVER PERIOD SPECIFIED",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014017": {
+    "bit_width": 12,
+    "mnemonic": "B014017",
+    "name": "INSTANTANEOUS LONG-WAVE RADIATION (SEE NOTE 6)",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "W M-2"
+   },
+   "014018": {
+    "bit_width": 12,
+    "mnemonic": "B014018",
+    "name": "INSTANTANEOUS SHORT-WAVE RADIATION (SEE NOTE 6)",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "W M-2"
+   },
+   "014028": {
+    "bit_width": 16,
+    "mnemonic": "B014028",
+    "name": "GLOBAL SOLAR RADIATION (HIGH ACCURACY), INTEGRATED OVER PERIOD S",
+    "reference_value": 0,
+    "scale": -2,
+    "units": "J M-2"
+   },
+   "014029": {
+    "bit_width": 16,
+    "mnemonic": "B014029",
+    "name": "DIFFUSE SOLAR RADIATION (HIGH ACCURACY), INTEGRATED OVER PERIOD",
+    "reference_value": 0,
+    "scale": -2,
+    "units": "J M-2"
+   },
+   "014030": {
+    "bit_width": 16,
+    "mnemonic": "B014030",
+    "name": "DIRECT SOLAR RADIATION (HIGH ACCURACY), INTEGRATED OVER PERIOD S",
+    "reference_value": 0,
+    "scale": -2,
+    "units": "J M-2"
+   },
+   "014061": {
+    "bit_width": 10,
+    "mnemonic": "B014061",
+    "name": "(VAL) INSTANTANEOUS LONG-WAVE RADIATION",
+    "reference_value": -512,
+    "scale": 0,
+    "units": "W M-2"
+   },
+   "014062": {
+    "bit_width": 12,
+    "mnemonic": "B014062",
+    "name": "(VAL) INSTANTANEOUS SHORT-WAVE RADIATION",
+    "reference_value": -2048,
+    "scale": 0,
+    "units": "W M-2"
+   },
+   "022039": {
+    "bit_width": 12,
+    "mnemonic": "B022039",
+    "name": "METEOROLOGICAL RESIDUAL TIDAL ELEVATION (SURGE OR OFFSET)",
+    "reference_value": -5000,
+    "scale": 3,
+    "units": "M"
+   },
+   "022191": {
+    "bit_width": 20,
+    "mnemonic": "B022191",
+    "name": "SPECTRAL DENSITY",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "M2 RAD-1 S"
+   },
+   "033009": {
+    "bit_width": 20,
+    "mnemonic": "B033009",
+    "name": "RELATIVE ERROR",
+    "reference_value": 0,
+    "scale": 6,
+    "units": "%"
+   },
+   "033066": {
+    "bit_width": 4,
+    "mnemonic": "B033066",
+    "name": "SBUV TOTAL OZONE QUALITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "033067": {
+    "bit_width": 4,
+    "mnemonic": "B033067",
+    "name": "SBUV PROFILE OZONE QUALITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   }
+  }
+ },
+ "14": {
+  "table_b": {
+   "001097": {
+    "bit_width": 13,
+    "mnemonic": "B001097",
+    "name": "STAR CATALOG NUMBER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "NUMERIC"
+   },
+   "001098": {
+    "bit_width": 12,
+    "mnemonic": "B001098",
+    "name": "TYPE OF PRODUCT",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "001103": {
+    "bit_width": 14,
+    "mnemonic": "B001103",
+    "name": "IMO NUMBER. UNIQUE LLOYD'S REGISTRY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "NUMERIC"
+   },
+   "002007": {
+    "bit_width": 4,
+    "mnemonic": "B002007",
+    "name": "TYPE OF SENSOR FOR WATER LEVEL MEASURING INSTRUMENT",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "002098": {
+    "bit_width": 4,
+    "mnemonic": "B002098",
+    "name": "TYPE OF WAVE SENSOR",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "002147": {
+    "bit_width": 7,
+    "mnemonic": "B002147",
+    "name": "METHOD OF TRANSMISSION TO COLLECTION CENTRE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "004008": {
+    "bit_width": 30,
+    "mnemonic": "B004008",
+    "name": "SECONDS WITHIN A MINUTE (HIGH ACCURACY)",
+    "reference_value": 0,
+    "scale": 7,
+    "units": "S"
+   },
+   "007011": {
+    "bit_width": 30,
+    "mnemonic": "B007011",
+    "name": "PRESSURE (HIGH PRECISION)",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "PA"
+   },
+   "008027": {
+    "bit_width": 6,
+    "mnemonic": "B008027",
+    "name": "MATRIX GEOMETRY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "010012": {
+    "bit_width": 13,
+    "mnemonic": "B010012",
+    "name": "DENSITY ALTITUDE",
+    "reference_value": -1525,
+    "scale": 0,
+    "units": "M"
+   },
+   "012073": {
+    "bit_width": 16,
+    "mnemonic": "B012073",
+    "name": "TEMPERATURE",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "K"
+   },
+   "014052": {
+    "bit_width": 20,
+    "mnemonic": "B014052",
+    "name": "GLOBAL UPWARD SOLAR RADIATION, INTEGRATED OVER PERIOD SPECIFIED",
+    "reference_value": 0,
+    "scale": -2,
+    "units": "J M-2"
+   },
+   "014053": {
+    "bit_width": 21,
+    "mnemonic": "B014053",
+    "name": "NET RADIATION (HIGH ACCURACY), INTEGRATED OVER PERIOD SPECIFIED",
+    "reference_value": 0,
+    "scale": -2,
+    "units": "J M-2"
+   },
+   "014061": {
+    "bit_width": 10,
+    "mnemonic": "B014061",
+    "name": "(VAL) INSTANTANEOUS LONG-WAVE RADIATION",
+    "reference_value": -512,
+    "scale": 0,
+    "units": "W M-2"
+   },
+   "014062": {
+    "bit_width": 12,
+    "mnemonic": "B014062",
+    "name": "(VAL) INSTANTANEOUS SHORT-WAVE RADIATION",
+    "reference_value": -2048,
+    "scale": 0,
+    "units": "W M-2"
+   },
+   "014071": {
+    "bit_width": 21,
+    "mnemonic": "B014071",
+    "name": "GLOBAL UV SPECTRAL IRRADIANCE",
+    "reference_value": -1048576,
+    "scale": 6,
+    "units": "W M-2 NM-1"
+   },
+   "014073": {
+    "bit_width": 6,
+    "mnemonic": "B014073",
+    "name": "GLOBAL ERYTHEMAL IRRADIATION",
+    "reference_value": -32,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "015007": {
+    "bit_width": 15,
+    "mnemonic": "B015007",
+    "name": "MOLECULAR MASS",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "U"
+   },
+   "015009": {
+    "bit_width": 10,
+    "mnemonic": "B015009",
+    "name": "INTEGRATED NUMBER DENSITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "M-2"
+   },
+   "015010": {
+    "bit_width": 10,
+    "mnemonic": "B015010",
+    "name": "PARTIAL PRESSURE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "PA"
+   },
+   "015022": {
+    "bit_width": 10,
+    "mnemonic": "B015022",
+    "name": "INTEGRATED NUMBER DENSITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "M-3"
+   },
+   "015023": {
+    "bit_width": 10,
+    "mnemonic": "B015023",
+    "name": "MASS DENSITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "KG M-3"
+   },
+   "015028": {
+    "bit_width": 10,
+    "mnemonic": "B015028",
+    "name": "PHOTO DISSOCIATION RATE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "/S"
+   },
+   "015040": {
+    "bit_width": 9,
+    "mnemonic": "B015040",
+    "name": "PARTICULATE MATTER DIAMETER",
+    "reference_value": 0,
+    "scale": 8,
+    "units": "M"
+   },
+   "015044": {
+    "bit_width": 24,
+    "mnemonic": "B015044",
+    "name": "AVERAGING KERNEL VALUE",
+    "reference_value": -5000000,
+    "scale": 6,
+    "units": "NUMERIC"
+   },
+   "020080": {
+    "bit_width": 3,
+    "mnemonic": "B020080",
+    "name": "CLOUD AMOUNT PERCENTAGE INTERVAL",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "020120": {
+    "bit_width": 3,
+    "mnemonic": "B020120",
+    "name": "DECISION METHOD FOR POLARITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "022039": {
+    "bit_width": 12,
+    "mnemonic": "B022039",
+    "name": "METEOROLOGICAL RESIDUAL TIDAL ELEVATION (SURGE OR OFFSET)",
+    "reference_value": -5000,
+    "scale": 3,
+    "units": "M"
+   },
+   "022176": {
+    "bit_width": 72,
+    "mnemonic": "B022176",
+    "name": "UNIQUE IDENTIFIER FOR THE PROFILE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "022177": {
+    "bit_width": 9,
+    "mnemonic": "B022177",
+    "name": "HEIGHT OF XBT/XCTD LAUNCHER",
+    "reference_value": 0,
+    "scale": 1,
+    "units": "M"
+   },
+   "022179": {
+    "bit_width": 256,
+    "mnemonic": "B022179",
+    "name": "SOFTWARE VERSION OF PROFILE RECORDER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "022180": {
+    "bit_width": 256,
+    "mnemonic": "B022180",
+    "name": "AUTO LAUNCHER SOFTWARE VERSION NUMBER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "022181": {
+    "bit_width": 32,
+    "mnemonic": "B022181",
+    "name": "INSTRUMENT MANUFACTURER'S SERIAL NUMBER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "022191": {
+    "bit_width": 20,
+    "mnemonic": "B022191",
+    "name": "SPECTRAL DENSITY",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "M2 RAD-1 S"
+   },
+   "025144": {
+    "bit_width": 9,
+    "mnemonic": "B025144",
+    "name": "MATRIX DIMENSION (I AXIS)",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "NUMERIC"
+   },
+   "025145": {
+    "bit_width": 9,
+    "mnemonic": "B025145",
+    "name": "MATRIX DIMENSION (J AXIS)",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "NUMERIC"
+   },
+   "025151": {
+    "bit_width": 14,
+    "mnemonic": "B025151",
+    "name": "STAR RELATIVE MAGNITUDE",
+    "reference_value": -20000,
+    "scale": 3,
+    "units": "NUMERIC"
+   },
+   "025152": {
+    "bit_width": 17,
+    "mnemonic": "B025152",
+    "name": "STAR BRIGHTNESS TEMPERATURE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "K"
+   },
+   "025153": {
+    "bit_width": 2,
+    "mnemonic": "B025153",
+    "name": "LIMB",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "033009": {
+    "bit_width": 20,
+    "mnemonic": "B033009",
+    "name": "RELATIVE ERROR",
+    "reference_value": 0,
+    "scale": 6,
+    "units": "%"
+   },
+   "033066": {
+    "bit_width": 4,
+    "mnemonic": "B033066",
+    "name": "SBUV TOTAL OZONE QUALITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "033067": {
+    "bit_width": 4,
+    "mnemonic": "B033067",
+    "name": "SBUV PROFILE OZONE QUALITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "033191": {
+    "bit_width": 2,
+    "mnemonic": "B033191",
+    "name": "ECMWF WAM QC INDICATOR",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "040015": {
+    "bit_width": 16,
+    "mnemonic": "B040015",
+    "name": "QUANTIZATION FACTOR",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "NUMERIC"
+   }
+  }
+ },
+ "15": {
+  "table_b": {
+   "000026": {
+    "bit_width": 16,
+    "mnemonic": "B000026",
+    "name": "BIT NUMBER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "001097": {
+    "bit_width": 13,
+    "mnemonic": "B001097",
+    "name": "STAR CATALOGUE NUMBER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "NUMERIC"
+   },
+   "001098": {
+    "bit_width": 12,
+    "mnemonic": "B001098",
+    "name": "TYPE OF PRODUCT",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "001099": {
+    "bit_width": 2048,
+    "mnemonic": "B001099",
+    "name": "UNIQUE PRODUCT DEFINITION",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "001103": {
+    "bit_width": 14,
+    "mnemonic": "B001103",
+    "name": "IMO NUMBER. UNIQUE LLOYD'S REGISTRY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "NUMERIC"
+   },
+   "002007": {
+    "bit_width": 4,
+    "mnemonic": "B002007",
+    "name": "TYPE OF SENSOR FOR WATER LEVELE MEASUREMENTS",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "002098": {
+    "bit_width": 4,
+    "mnemonic": "B002098",
+    "name": "TYPE OF WAVE SENSOR",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "002147": {
+    "bit_width": 7,
+    "mnemonic": "B002147",
+    "name": "METHOD OF TRANSMISSION TO COLLECTION CENTRE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "004008": {
+    "bit_width": 30,
+    "mnemonic": "B004008",
+    "name": "SECONDS WITHIN A MINUTE (HIGH ACCURACY)",
+    "reference_value": 0,
+    "scale": 7,
+    "units": "S"
+   },
+   "007011": {
+    "bit_width": 30,
+    "mnemonic": "B007011",
+    "name": "PRESSURE (HIGH PRECISION)",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "PA"
+   },
+   "008027": {
+    "bit_width": 6,
+    "mnemonic": "B008027",
+    "name": "MATRIX GEOMETRY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "010012": {
+    "bit_width": 13,
+    "mnemonic": "B010012",
+    "name": "DENSITY ALTITUDE",
+    "reference_value": -1525,
+    "scale": 0,
+    "units": "M"
+   },
+   "012073": {
+    "bit_width": 16,
+    "mnemonic": "B012073",
+    "name": "TEMPERATURE",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "K"
+   },
+   "013118": {
+    "bit_width": 14,
+    "mnemonic": "B013118",
+    "name": "DEPTH OF FRESH SNOW (HIGH ACCURACY)",
+    "reference_value": 0,
+    "scale": 3,
+    "units": "M"
+   },
+   "014052": {
+    "bit_width": 20,
+    "mnemonic": "B014052",
+    "name": "GLOBAL UPWARD SOLAR RADIATION, INTEGRATED OVER PERIOD SPECIFIED",
+    "reference_value": 0,
+    "scale": -2,
+    "units": "J M-2"
+   },
+   "014053": {
+    "bit_width": 21,
+    "mnemonic": "B014053",
+    "name": "NET RADIATION (HIGH ACCURACY), INTEGRATED OVER PERIOD SPECIFIED",
+    "reference_value": 0,
+    "scale": -2,
+    "units": "J M-2"
+   },
+   "014057": {
+    "bit_width": 11,
+    "mnemonic": "B014057",
+    "name": "SOIL HEAT FLUX",
+    "reference_value": -1000,
+    "scale": -1,
+    "units": "J M-2"
+   },
+   "014061": {
+    "bit_width": 10,
+    "mnemonic": "B014061",
+    "name": "(VAL) INSTANTANEOUS LONG-WAVE RADIATION",
+    "reference_value": -512,
+    "scale": 0,
+    "units": "W M-2"
+   },
+   "014062": {
+    "bit_width": 12,
+    "mnemonic": "B014062",
+    "name": "(VAL) INSTANTANEOUS SHORT-WAVE RADIATION",
+    "reference_value": -2048,
+    "scale": 0,
+    "units": "W M-2"
+   },
+   "014071": {
+    "bit_width": 21,
+    "mnemonic": "B014071",
+    "name": "GLOBAL UV SPECTRAL IRRADIANCE",
+    "reference_value": -1048576,
+    "scale": 6,
+    "units": "W M-2 NM-1"
+   },
+   "014073": {
+    "bit_width": 6,
+    "mnemonic": "B014073",
+    "name": "GLOBAL ERYTHEMAL IRRADIATION",
+    "reference_value": -32,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "015007": {
+    "bit_width": 15,
+    "mnemonic": "B015007",
+    "name": "MOLECULAR MASS",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "U"
+   },
+   "015009": {
+    "bit_width": 10,
+    "mnemonic": "B015009",
+    "name": "INTEGRATED NUMBER DENSITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "M-2"
+   },
+   "015010": {
+    "bit_width": 10,
+    "mnemonic": "B015010",
+    "name": "PARTIAL PRESSURE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "PA"
+   },
+   "015022": {
+    "bit_width": 10,
+    "mnemonic": "B015022",
+    "name": "INTEGRATED NUMBER DENSITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "M-3"
+   },
+   "015023": {
+    "bit_width": 10,
+    "mnemonic": "B015023",
+    "name": "MASS DENSITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "KG M-3"
+   },
+   "015028": {
+    "bit_width": 10,
+    "mnemonic": "B015028",
+    "name": "PHOTO DISSOCIATION RATE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "/S"
+   },
+   "015040": {
+    "bit_width": 9,
+    "mnemonic": "B015040",
+    "name": "PARTICULATE MATTER DIAMETER",
+    "reference_value": 0,
+    "scale": 8,
+    "units": "M"
+   },
+   "015044": {
+    "bit_width": 24,
+    "mnemonic": "B015044",
+    "name": "AVERAGING KERNEL VALUE",
+    "reference_value": -5000000,
+    "scale": 6,
+    "units": "NUMERIC"
+   },
+   "020080": {
+    "bit_width": 3,
+    "mnemonic": "B020080",
+    "name": "CLOUD AMOUNT PERCENTAGE INTERVAL",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "022039": {
+    "bit_width": 12,
+    "mnemonic": "B022039",
+    "name": "METEOROLOGICAL RESIDUAL TIDAL ELEVATION (SURGE OR OFFSET)",
+    "reference_value": -5000,
+    "scale": 3,
+    "units": "M"
+   },
+   "022176": {
+    "bit_width": 72,
+    "mnemonic": "B022176",
+    "name": "UNIQUE IDENTIFIER FOR THE PROFILE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "022177": {
+    "bit_width": 9,
+    "mnemonic": "B022177",
+    "name": "HEIGHT OF XBT/XCTD LAUNCHER",
+    "reference_value": 0,
+    "scale": 1,
+    "units": "M"
+   },
+   "022179": {
+    "bit_width": 256,
+    "mnemonic": "B022179",
+    "name": "SOFTWARE VERSION OF PROFILE RECORDER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "022180": {
+    "bit_width": 256,
+    "mnemonic": "B022180",
+    "name": "AUTO LAUNCHER SOFTWARE VERSION NUMBER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "022181": {
+    "bit_width": 32,
+    "mnemonic": "B022181",
+    "name": "INSTRUMENT MANUFACTURER'S SERIAL NUMBER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "022191": {
+    "bit_width": 20,
+    "mnemonic": "B022191",
+    "name": "SPECTRAL DENSITY",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "M2 RAD-1 S"
+   },
+   "025144": {
+    "bit_width": 9,
+    "mnemonic": "B025144",
+    "name": "MATRIX DIMENSION (I AXIS)",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "NUMERIC"
+   },
+   "025145": {
+    "bit_width": 9,
+    "mnemonic": "B025145",
+    "name": "MATRIX DIMENSION (J AXIS)",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "NUMERIC"
+   },
+   "025151": {
+    "bit_width": 14,
+    "mnemonic": "B025151",
+    "name": "STAR RELATIVE MAGNITUDE",
+    "reference_value": -20000,
+    "scale": 3,
+    "units": "NUMERIC"
+   },
+   "025152": {
+    "bit_width": 17,
+    "mnemonic": "B025152",
+    "name": "STAR BRIGHTNESS TEMPERATURE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "K"
+   },
+   "025153": {
+    "bit_width": 2,
+    "mnemonic": "B025153",
+    "name": "LIMB",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "033009": {
+    "bit_width": 20,
+    "mnemonic": "B033009",
+    "name": "RELATIVE ERROR",
+    "reference_value": 0,
+    "scale": 6,
+    "units": "%"
+   },
+   "033066": {
+    "bit_width": 4,
+    "mnemonic": "B033066",
+    "name": "SBUV TOTAL OZONE QUALITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "033067": {
+    "bit_width": 4,
+    "mnemonic": "B033067",
+    "name": "SBUV PROFILE OZONE QUALITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "033191": {
+    "bit_width": 2,
+    "mnemonic": "B033191",
+    "name": "ECMWF WAM QC INDICATOR",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "040015": {
+    "bit_width": 16,
+    "mnemonic": "B040015",
+    "name": "QUANTIZATION FACTOR",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "NUMERIC"
+   }
+  }
+ },
+ "16": {
+  "table_b": {
+   "000026": {
+    "bit_width": 16,
+    "mnemonic": "B000026",
+    "name": "BIT NUMBER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "001097": {
+    "bit_width": 13,
+    "mnemonic": "B001097",
+    "name": "STAR CATALOG NUMBER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "NUMERIC"
+   },
+   "001098": {
+    "bit_width": 12,
+    "mnemonic": "B001098",
+    "name": "TYPE OF PRODUCT",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "001103": {
+    "bit_width": 14,
+    "mnemonic": "B001103",
+    "name": "IMO NUMBER. UNIQUE LLOYD'S REGISTRY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "NUMERIC"
+   },
+   "002007": {
+    "bit_width": 4,
+    "mnemonic": "B002007",
+    "name": "TYPE OF SENSOR FOR WATER LEVEL MEASURING INSTRUMENT",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "002098": {
+    "bit_width": 4,
+    "mnemonic": "B002098",
+    "name": "TYPE OF WAVE SENSOR",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "002147": {
+    "bit_width": 7,
+    "mnemonic": "B002147",
+    "name": "METHOD OF TRANSMISSION TO COLLECTION CENTRE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "004008": {
+    "bit_width": 30,
+    "mnemonic": "B004008",
+    "name": "SECONDS WITHIN A MINUTE (HIGH ACCURACY)",
+    "reference_value": 0,
+    "scale": 7,
+    "units": "S"
+   },
+   "007011": {
+    "bit_width": 30,
+    "mnemonic": "B007011",
+    "name": "PRESSURE (HIGH PRECISION)",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "PA"
+   },
+   "008027": {
+    "bit_width": 6,
+    "mnemonic": "B008027",
+    "name": "MATRIX GEOMETRY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "010012": {
+    "bit_width": 13,
+    "mnemonic": "B010012",
+    "name": "DENSITY ALTITUDE",
+    "reference_value": -1525,
+    "scale": 0,
+    "units": "M"
+   },
+   "013118": {
+    "bit_width": 14,
+    "mnemonic": "B013118",
+    "name": "DEPTH OF FRESH SNOW (HIGH ACCURACY)",
+    "reference_value": 0,
+    "scale": 3,
+    "units": "M"
+   },
+   "014052": {
+    "bit_width": 20,
+    "mnemonic": "B014052",
+    "name": "GLOBAL UPWARD SOLAR RADIATION, INTEGRATED OVER PERIOD SPECIFIED",
+    "reference_value": 0,
+    "scale": -2,
+    "units": "J M-2"
+   },
+   "014053": {
+    "bit_width": 21,
+    "mnemonic": "B014053",
+    "name": "NET RADIATION (HIGH ACCURACY), INTEGRATED OVER PERIOD SPECIFIED",
+    "reference_value": 0,
+    "scale": -2,
+    "units": "J M-2"
+   },
+   "014057": {
+    "bit_width": 11,
+    "mnemonic": "B014057",
+    "name": "SOIL HEAT FLUX",
+    "reference_value": -1000,
+    "scale": -1,
+    "units": "J M-2"
+   },
+   "014071": {
+    "bit_width": 21,
+    "mnemonic": "B014071",
+    "name": "GLOBAL UV SPECTRAL IRRADIANCE",
+    "reference_value": -1048576,
+    "scale": 6,
+    "units": "W M-2 NM-1"
+   },
+   "014073": {
+    "bit_width": 6,
+    "mnemonic": "B014073",
+    "name": "GLOBAL ERYTHEMAL IRRADIATION",
+    "reference_value": -32,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "015007": {
+    "bit_width": 15,
+    "mnemonic": "B015007",
+    "name": "MOLECULAR MASS",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "U"
+   },
+   "015009": {
+    "bit_width": 10,
+    "mnemonic": "B015009",
+    "name": "INTEGRATED NUMBER DENSITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "M-2"
+   },
+   "015010": {
+    "bit_width": 10,
+    "mnemonic": "B015010",
+    "name": "PARTIAL PRESSURE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "PA"
+   },
+   "015022": {
+    "bit_width": 10,
+    "mnemonic": "B015022",
+    "name": "INTEGRATED NUMBER DENSITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "M-3"
+   },
+   "015023": {
+    "bit_width": 10,
+    "mnemonic": "B015023",
+    "name": "MASS DENSITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "KG M-3"
+   },
+   "015028": {
+    "bit_width": 10,
+    "mnemonic": "B015028",
+    "name": "PHOTO DISSOCIATION RATE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "/S"
+   },
+   "015040": {
+    "bit_width": 9,
+    "mnemonic": "B015040",
+    "name": "PARTICULATE MATTER DIAMETER",
+    "reference_value": 0,
+    "scale": 8,
+    "units": "M"
+   },
+   "015044": {
+    "bit_width": 24,
+    "mnemonic": "B015044",
+    "name": "AVERAGING KERNEL VALUE",
+    "reference_value": -5000000,
+    "scale": 6,
+    "units": "NUMERIC"
+   },
+   "020080": {
+    "bit_width": 3,
+    "mnemonic": "B020080",
+    "name": "CLOUD AMOUNT PERCENTAGE INTERVAL",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "022176": {
+    "bit_width": 72,
+    "mnemonic": "B022176",
+    "name": "UNIQUE IDENTIFIER FOR THE PROFILE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "022177": {
+    "bit_width": 9,
+    "mnemonic": "B022177",
+    "name": "HEIGHT OF XBT/XCTD LAUNCHER",
+    "reference_value": 0,
+    "scale": 1,
+    "units": "M"
+   },
+   "022179": {
+    "bit_width": 256,
+    "mnemonic": "B022179",
+    "name": "SOFTWARE VERSION OF PROFILE RECORDER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "022180": {
+    "bit_width": 256,
+    "mnemonic": "B022180",
+    "name": "AUTO LAUNCHER SOFTWARE VERSION NUMBER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "022181": {
+    "bit_width": 32,
+    "mnemonic": "B022181",
+    "name": "INSTRUMENT MANUFACTURER'S SERIAL NUMBER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "022191": {
+    "bit_width": 20,
+    "mnemonic": "B022191",
+    "name": "SPECTRAL DENSITY",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "M2 RAD-1 S"
+   },
+   "025144": {
+    "bit_width": 9,
+    "mnemonic": "B025144",
+    "name": "MATRIX DIMENSION (I AXIS)",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "NUMERIC"
+   },
+   "025145": {
+    "bit_width": 9,
+    "mnemonic": "B025145",
+    "name": "MATRIX DIMENSION (J AXIS)",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "NUMERIC"
+   },
+   "025151": {
+    "bit_width": 14,
+    "mnemonic": "B025151",
+    "name": "STAR RELATIVE MAGNITUDE",
+    "reference_value": -20000,
+    "scale": 3,
+    "units": "NUMERIC"
+   },
+   "025152": {
+    "bit_width": 17,
+    "mnemonic": "B025152",
+    "name": "STAR BRIGHTNESS TEMPERATURE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "K"
+   },
+   "025153": {
+    "bit_width": 2,
+    "mnemonic": "B025153",
+    "name": "LIMB",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "033009": {
+    "bit_width": 14,
+    "mnemonic": "B033009",
+    "name": "RELATIVE ERROR",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "%"
+   }
+  }
+ },
+ "17": {
+  "table_b": {
+   "000026": {
+    "bit_width": 16,
+    "mnemonic": "B000026",
+    "name": "BIT NUMBER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "001097": {
+    "bit_width": 13,
+    "mnemonic": "B001097",
+    "name": "STAR CATALOG NUMBER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "NUMERIC"
+   },
+   "001098": {
+    "bit_width": 12,
+    "mnemonic": "B001098",
+    "name": "TYPE OF PRODUCT",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "001103": {
+    "bit_width": 14,
+    "mnemonic": "B001103",
+    "name": "IMO NUMBER. UNIQUE LLOYD'S REGISTRY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "NUMERIC"
+   },
+   "002007": {
+    "bit_width": 4,
+    "mnemonic": "B002007",
+    "name": "TYPE OF SENSOR FOR WATER LEVEL MEASURING INSTRUMENT",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "002098": {
+    "bit_width": 4,
+    "mnemonic": "B002098",
+    "name": "TYPE OF WAVE SENSOR",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "002147": {
+    "bit_width": 7,
+    "mnemonic": "B002147",
+    "name": "METHOD OF TRANSMISSION TO COLLECTION CENTRE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "004008": {
+    "bit_width": 30,
+    "mnemonic": "B004008",
+    "name": "SECONDS WITHIN A MINUTE (HIGH ACCURACY)",
+    "reference_value": 0,
+    "scale": 7,
+    "units": "S"
+   },
+   "007011": {
+    "bit_width": 30,
+    "mnemonic": "B007011",
+    "name": "PRESSURE (HIGH PRECISION)",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "PA"
+   },
+   "008027": {
+    "bit_width": 6,
+    "mnemonic": "B008027",
+    "name": "MATRIX GEOMETRY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "010012": {
+    "bit_width": 13,
+    "mnemonic": "B010012",
+    "name": "DENSITY ALTITUDE",
+    "reference_value": -1525,
+    "scale": 0,
+    "units": "M"
+   },
+   "013118": {
+    "bit_width": 14,
+    "mnemonic": "B013118",
+    "name": "DEPTH OF FRESH SNOW (HIGH ACCURACY)",
+    "reference_value": 0,
+    "scale": 3,
+    "units": "M"
+   },
+   "014057": {
+    "bit_width": 11,
+    "mnemonic": "B014057",
+    "name": "SOIL HEAT FLUX",
+    "reference_value": -1000,
+    "scale": -1,
+    "units": "J M-2"
+   },
+   "014071": {
+    "bit_width": 21,
+    "mnemonic": "B014071",
+    "name": "GLOBAL UV SPECTRAL IRRADIANCE",
+    "reference_value": -1048576,
+    "scale": 6,
+    "units": "W M-2 NM-1"
+   },
+   "014073": {
+    "bit_width": 6,
+    "mnemonic": "B014073",
+    "name": "GLOBAL ERYTHEMAL IRRADIATION",
+    "reference_value": -32,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "015007": {
+    "bit_width": 15,
+    "mnemonic": "B015007",
+    "name": "MOLECULAR MASS",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "U"
+   },
+   "015009": {
+    "bit_width": 10,
+    "mnemonic": "B015009",
+    "name": "INTEGRATED NUMBER DENSITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "M-2"
+   },
+   "015010": {
+    "bit_width": 10,
+    "mnemonic": "B015010",
+    "name": "PARTIAL PRESSURE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "PA"
+   },
+   "015022": {
+    "bit_width": 10,
+    "mnemonic": "B015022",
+    "name": "INTEGRATED NUMBER DENSITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "M-3"
+   },
+   "015023": {
+    "bit_width": 10,
+    "mnemonic": "B015023",
+    "name": "MASS DENSITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "KG M-3"
+   },
+   "015028": {
+    "bit_width": 10,
+    "mnemonic": "B015028",
+    "name": "PHOTO DISSOCIATION RATE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "/S"
+   },
+   "015040": {
+    "bit_width": 9,
+    "mnemonic": "B015040",
+    "name": "PARTICULATE MATTER DIAMETER",
+    "reference_value": 0,
+    "scale": 8,
+    "units": "M"
+   },
+   "015044": {
+    "bit_width": 24,
+    "mnemonic": "B015044",
+    "name": "AVERAGING KERNEL VALUE",
+    "reference_value": -5000000,
+    "scale": 6,
+    "units": "NUMERIC"
+   },
+   "020080": {
+    "bit_width": 3,
+    "mnemonic": "B020080",
+    "name": "CLOUD AMOUNT PERCENTAGE INTERVAL",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "022176": {
+    "bit_width": 72,
+    "mnemonic": "B022176",
+    "name": "UNIQUE IDENTIFIER FOR THE PROFILE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "022177": {
+    "bit_width": 9,
+    "mnemonic": "B022177",
+    "name": "HEIGHT OF XBT/XCTD LAUNCHER",
+    "reference_value": 0,
+    "scale": 1,
+    "units": "M"
+   },
+   "022179": {
+    "bit_width": 256,
+    "mnemonic": "B022179",
+    "name": "SOFTWARE VERSION OF PROFILE RECORDER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "022180": {
+    "bit_width": 256,
+    "mnemonic": "B022180",
+    "name": "AUTO LAUNCHER SOFTWARE VERSION NUMBER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "022181": {
+    "bit_width": 32,
+    "mnemonic": "B022181",
+    "name": "INSTRUMENT MANUFACTURER'S SERIAL NUMBER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "022191": {
+    "bit_width": 20,
+    "mnemonic": "B022191",
+    "name": "SPECTRAL DENSITY",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "M2 RAD-1 S"
+   },
+   "025144": {
+    "bit_width": 9,
+    "mnemonic": "B025144",
+    "name": "MATRIX DIMENSION (I AXIS)",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "NUMERIC"
+   },
+   "025145": {
+    "bit_width": 9,
+    "mnemonic": "B025145",
+    "name": "MATRIX DIMENSION (J AXIS)",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "NUMERIC"
+   },
+   "025151": {
+    "bit_width": 14,
+    "mnemonic": "B025151",
+    "name": "STAR RELATIVE MAGNITUDE",
+    "reference_value": -20000,
+    "scale": 3,
+    "units": "NUMERIC"
+   },
+   "025152": {
+    "bit_width": 17,
+    "mnemonic": "B025152",
+    "name": "STAR BRIGHTNESS TEMPERATURE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "K"
+   },
+   "025153": {
+    "bit_width": 2,
+    "mnemonic": "B025153",
+    "name": "LIMB",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "033009": {
+    "bit_width": 14,
+    "mnemonic": "B033009",
+    "name": "RELATIVE ERROR",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "%"
+   }
+  }
+ },
+ "18": {
+  "table_b": {
+   "001097": {
+    "bit_width": 13,
+    "mnemonic": "B001097",
+    "name": "STAR CATALOG NUMBER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "NUMERIC"
+   },
+   "001098": {
+    "bit_width": 12,
+    "mnemonic": "B001098",
+    "name": "TYPE OF PRODUCT",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "001103": {
+    "bit_width": 14,
+    "mnemonic": "B001103",
+    "name": "IMO NUMBER. UNIQUE LLOYD'S REGISTRY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "NUMERIC"
+   },
+   "002007": {
+    "bit_width": 4,
+    "mnemonic": "B002007",
+    "name": "TYPE OF SENSOR FOR WATER LEVEL MEASURING INSTRUMENT",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "002098": {
+    "bit_width": 4,
+    "mnemonic": "B002098",
+    "name": "TYPE OF WAVE SENSOR",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "002147": {
+    "bit_width": 7,
+    "mnemonic": "B002147",
+    "name": "METHOD OF TRANSMISSION TO COLLECTION CENTRE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "004008": {
+    "bit_width": 30,
+    "mnemonic": "B004008",
+    "name": "SECONDS WITHIN A MINUTE (HIGH ACCURACY)",
+    "reference_value": 0,
+    "scale": 7,
+    "units": "S"
+   },
+   "007011": {
+    "bit_width": 30,
+    "mnemonic": "B007011",
+    "name": "PRESSURE (HIGH PRECISION)",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "PA"
+   },
+   "008027": {
+    "bit_width": 6,
+    "mnemonic": "B008027",
+    "name": "MATRIX GEOMETRY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "010012": {
+    "bit_width": 13,
+    "mnemonic": "B010012",
+    "name": "DENSITY ALTITUDE",
+    "reference_value": -1525,
+    "scale": 0,
+    "units": "M"
+   },
+   "014071": {
+    "bit_width": 21,
+    "mnemonic": "B014071",
+    "name": "GLOBAL UV SPECTRAL IRRADIANCE",
+    "reference_value": -1048576,
+    "scale": 6,
+    "units": "W M-2 NM-1"
+   },
+   "014073": {
+    "bit_width": 6,
+    "mnemonic": "B014073",
+    "name": "GLOBAL ERYTHEMAL IRRADIATION",
+    "reference_value": -32,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "015007": {
+    "bit_width": 15,
+    "mnemonic": "B015007",
+    "name": "MOLECULAR MASS",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "U"
+   },
+   "015009": {
+    "bit_width": 10,
+    "mnemonic": "B015009",
+    "name": "INTEGRATED NUMBER DENSITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "M-2"
+   },
+   "015010": {
+    "bit_width": 10,
+    "mnemonic": "B015010",
+    "name": "PARTIAL PRESSURE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "PA"
+   },
+   "015022": {
+    "bit_width": 10,
+    "mnemonic": "B015022",
+    "name": "INTEGRATED NUMBER DENSITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "M-3"
+   },
+   "015023": {
+    "bit_width": 10,
+    "mnemonic": "B015023",
+    "name": "MASS DENSITY",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "KG M-3"
+   },
+   "015028": {
+    "bit_width": 10,
+    "mnemonic": "B015028",
+    "name": "PHOTO DISSOCIATION RATE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "/S"
+   },
+   "015040": {
+    "bit_width": 9,
+    "mnemonic": "B015040",
+    "name": "PARTICULATE MATTER DIAMETER",
+    "reference_value": 0,
+    "scale": 8,
+    "units": "M"
+   },
+   "015044": {
+    "bit_width": 24,
+    "mnemonic": "B015044",
+    "name": "AVERAGING KERNEL VALUE",
+    "reference_value": -5000000,
+    "scale": 6,
+    "units": "NUMERIC"
+   },
+   "020080": {
+    "bit_width": 3,
+    "mnemonic": "B020080",
+    "name": "CLOUD AMOUNT PERCENTAGE INTERVAL",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "022176": {
+    "bit_width": 72,
+    "mnemonic": "B022176",
+    "name": "UNIQUE IDENTIFIER FOR THE PROFILE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "022177": {
+    "bit_width": 9,
+    "mnemonic": "B022177",
+    "name": "HEIGHT OF XBT/XCTD LAUNCHER",
+    "reference_value": 0,
+    "scale": 1,
+    "units": "M"
+   },
+   "022179": {
+    "bit_width": 256,
+    "mnemonic": "B022179",
+    "name": "SOFTWARE VERSION OF PROFILE RECORDER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "022180": {
+    "bit_width": 256,
+    "mnemonic": "B022180",
+    "name": "AUTO LAUNCHER SOFTWARE VERSION NUMBER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "022181": {
+    "bit_width": 32,
+    "mnemonic": "B022181",
+    "name": "INSTRUMENT MANUFACTURER'S SERIAL NUMBER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "025144": {
+    "bit_width": 9,
+    "mnemonic": "B025144",
+    "name": "MATRIX DIMENSION (I AXIS)",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "NUMERIC"
+   },
+   "025145": {
+    "bit_width": 9,
+    "mnemonic": "B025145",
+    "name": "MATRIX DIMENSION (J AXIS)",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "NUMERIC"
+   },
+   "025151": {
+    "bit_width": 14,
+    "mnemonic": "B025151",
+    "name": "STAR RELATIVE MAGNITUDE",
+    "reference_value": -20000,
+    "scale": 3,
+    "units": "NUMERIC"
+   },
+   "025152": {
+    "bit_width": 17,
+    "mnemonic": "B025152",
+    "name": "STAR BRIGHTNESS TEMPERATURE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "K"
+   },
+   "025153": {
+    "bit_width": 2,
+    "mnemonic": "B025153",
+    "name": "LIMB",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "033009": {
+    "bit_width": 14,
+    "mnemonic": "B033009",
+    "name": "RELATIVE ERROR",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "%"
+   }
+  }
+ },
+ "19": {
+  "table_b": {}
+ },
+ "2": {
+  "table_b": {
+   "001022": {
+    "bit_width": 160,
+    "mnemonic": "B001022",
+    "name": "VULCANO NAME",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CCITT IA5"
+   },
+   "004024": {
+    "bit_width": 11,
+    "mnemonic": "B004024",
+    "name": "TIME PERIOD OR DISPLACEMENT",
+    "reference_value": -1024,
+    "scale": 0,
+    "units": "H"
+   },
+   "007190": {
+    "bit_width": 12,
+    "mnemonic": "B007190",
+    "name": "HEIGHT INCREMENT",
+    "reference_value": -1024,
+    "scale": 1,
+    "units": "M"
+   },
+   "014001": {
+    "bit_width": 12,
+    "mnemonic": "B014001",
+    "name": "LONG-WAVE RADIATION,INTEGRATED OVER 24 HOURS",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014002": {
+    "bit_width": 12,
+    "mnemonic": "B014002",
+    "name": "LONG-WAVE RADIATION,INTEGRATED OVER PERIOD SPECIFIED",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014003": {
+    "bit_width": 12,
+    "mnemonic": "B014003",
+    "name": "SHORT-WAVE RADIATION,INTEGRATED OVER 24 HOURS",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014004": {
+    "bit_width": 12,
+    "mnemonic": "B014004",
+    "name": "SHORT-WAVE RADIATION,INTEGRATED OVER PERIOD SPECIFIED",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014011": {
+    "bit_width": 12,
+    "mnemonic": "B014011",
+    "name": "NET LONG-WAVE RADIATION,INTEGRATED OVER 24 HOURS",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014012": {
+    "bit_width": 12,
+    "mnemonic": "B014012",
+    "name": "NET LONG-WAVE RADIATION,INTEGRATED OVER PERIOD SPECIFIED",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014013": {
+    "bit_width": 12,
+    "mnemonic": "B014013",
+    "name": "NET SHORT-WAVE RADIATION,INTEGRATED OVER 24 HOURS",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014014": {
+    "bit_width": 12,
+    "mnemonic": "B014014",
+    "name": "NET SHORT-WAVE RADIATION,INTEGRATED OVER PERIOD SPECIFIED",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014017": {
+    "bit_width": 12,
+    "mnemonic": "B014017",
+    "name": "INSTANTANEOUS LONG-WAVE RADIATION",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014018": {
+    "bit_width": 12,
+    "mnemonic": "B014018",
+    "name": "INSTANTANEOUS SHORT-WAVE RADIATION",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "021017": {
+    "bit_width": 8,
+    "mnemonic": "B021017",
+    "name": "DOPPLER VELOCITY SPECTRAL WIDTH",
+    "reference_value": -4096,
+    "scale": 1,
+    "units": "M/S"
+   },
+   "022004": {
+    "bit_width": 12,
+    "mnemonic": "B022004",
+    "name": "DIRECTION OF CURRENT",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "DEG"
+   },
+   "022062": {
+    "bit_width": 14,
+    "mnemonic": "B022062",
+    "name": "SALINITY",
+    "reference_value": 0,
+    "scale": 3,
+    "units": "%"
+   },
+   "022191": {
+    "bit_width": 20,
+    "mnemonic": "B022191",
+    "name": "SPECTRAL DENSITY",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "M2 RAD-1 S"
+   },
+   "025030": {
+    "bit_width": 8,
+    "mnemonic": "B025030",
+    "name": "SIGNAL TO NOISE RATIO",
+    "reference_value": -32,
+    "scale": 0,
+    "units": "DB"
+   },
+   "029002": {
+    "bit_width": 2,
+    "mnemonic": "B029002",
+    "name": "CO-ORDINATE GRID TYPE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "033191": {
+    "bit_width": 2,
+    "mnemonic": "B033191",
+    "name": "ECMWF WAM QC INDICATOR",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   }
+  }
+ },
+ "20": {
+  "table_b": {}
+ },
+ "21": {
+  "table_b": {}
+ },
+ "22": {
+  "table_b": {}
+ },
+ "23": {
+  "table_b": {}
+ },
+ "24": {
+  "table_b": {}
+ },
+ "25": {
+  "table_b": {}
+ },
+ "26": {
+  "table_b": {}
+ },
+ "27": {
+  "table_b": {}
+ },
+ "28": {
+  "table_b": {}
+ },
+ "29": {
+  "table_b": {}
+ },
+ "30": {
+  "table_b": {}
+ },
+ "31": {
+  "table_b": {}
+ },
+ "32": {
+  "table_b": {}
+ },
+ "33": {
+  "table_b": {}
+ },
+ "34": {
+  "table_b": {}
+ },
+ "35": {
+  "table_b": {}
+ },
+ "36": {
+  "table_b": {
+   "015083": {
+    "bit_width": 14,
+    "mnemonic": "B015083",
+    "name": "GNSS DERIVED NEUTRAL ATMOSPHERE GRADIENT",
+    "reference_value": 0,
+    "scale": 5,
+    "units": "M"
+   }
+  }
+ },
+ "37": {
+  "table_b": {
+   "015083": {
+    "bit_width": 14,
+    "mnemonic": "B015083",
+    "name": "GNSS DERIVED NEUTRAL ATMOSPHERE GRADIENT",
+    "reference_value": 0,
+    "scale": 5,
+    "units": "M"
+   }
+  }
+ },
+ "38": {
+  "table_b": {}
+ },
+ "39": {
+  "table_b": {}
+ },
+ "40": {
+  "table_b": {}
+ },
+ "41": {
+  "table_b": {}
+ },
+ "42": {
+  "table_b": {}
+ },
+ "43": {
+  "table_b": {}
+ },
+ "44": {
+  "table_b": {}
+ },
+ "6": {
+  "table_b": {
+   "002028": {
+    "bit_width": 11,
+    "mnemonic": "B002028",
+    "name": "RADIOMETER IDENTIFIER",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "002160": {
+    "bit_width": 2,
+    "mnemonic": "B002160",
+    "name": "ASCENDING/DESCENDING ORBIT DESIGNATOR",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "007190": {
+    "bit_width": 12,
+    "mnemonic": "B007190",
+    "name": "HEIGHT INCREMENT",
+    "reference_value": -1024,
+    "scale": 1,
+    "units": "M"
+   },
+   "008006": {
+    "bit_width": 10,
+    "mnemonic": "B008006",
+    "name": "OZONE VERTICAL SOUNDING SIGNIFICANCE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "FLAG TABLE"
+   },
+   "008065": {
+    "bit_width": 12,
+    "mnemonic": "B008065",
+    "name": "TYPE OF PRECIPITATION",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "FLAG TABLE"
+   },
+   "008066": {
+    "bit_width": 3,
+    "mnemonic": "B008066",
+    "name": "PRECIPITATION OCCURRENCE",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "012073": {
+    "bit_width": 12,
+    "mnemonic": "B012073",
+    "name": "TEMPERATURE",
+    "reference_value": 0,
+    "scale": 1,
+    "units": "K"
+   },
+   "014001": {
+    "bit_width": 12,
+    "mnemonic": "B014001",
+    "name": "LONG-WAVE RADIATION,INTEGRATED OVER 24 HOURS",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014002": {
+    "bit_width": 12,
+    "mnemonic": "B014002",
+    "name": "LONG-WAVE RADIATION,INTEGRATED OVER PERIOD SPECIFIED",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014003": {
+    "bit_width": 12,
+    "mnemonic": "B014003",
+    "name": "SHORT-WAVE RADIATION,INTEGRATED OVER 24 HOURS",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014004": {
+    "bit_width": 12,
+    "mnemonic": "B014004",
+    "name": "SHORT-WAVE RADIATION,INTEGRATED OVER PERIOD SPECIFIED",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014011": {
+    "bit_width": 12,
+    "mnemonic": "B014011",
+    "name": "NET LONG-WAVE RADIATION,INTEGRATED OVER 24 HOURS",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014012": {
+    "bit_width": 12,
+    "mnemonic": "B014012",
+    "name": "NET LONG-WAVE RADIATION,INTEGRATED OVER PERIOD SPECIFIED",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014013": {
+    "bit_width": 12,
+    "mnemonic": "B014013",
+    "name": "NET SHORT-WAVE RADIATION,INTEGRATED OVER 24 HOURS",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014014": {
+    "bit_width": 12,
+    "mnemonic": "B014014",
+    "name": "NET SHORT-WAVE RADIATION,INTEGRATED OVER PERIOD SPECIFIED",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014017": {
+    "bit_width": 12,
+    "mnemonic": "B014017",
+    "name": "INSTANTANEOUS LONG-WAVE RADIATION",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "014018": {
+    "bit_width": 12,
+    "mnemonic": "B014018",
+    "name": "INSTANTANEOUS SHORT-WAVE RADIATION",
+    "reference_value": -2048,
+    "scale": -3,
+    "units": "J M-2"
+   },
+   "015003": {
+    "bit_width": 12,
+    "mnemonic": "B015003",
+    "name": "MEASURED OZONE PARTIAL PRESSURE (SOUNDING)",
+    "reference_value": 0,
+    "scale": 5,
+    "units": "PA"
+   },
+   "015004": {
+    "bit_width": 14,
+    "mnemonic": "B015004",
+    "name": "OZONE SOUNDING CORRECTION FACTOR (CF)",
+    "reference_value": 0,
+    "scale": 3,
+    "units": "NUMERIC"
+   },
+   "022039": {
+    "bit_width": 12,
+    "mnemonic": "B022039",
+    "name": "METEOROLOGICAL RESIDUAL TIDAL ELEVATION(SURGE OF OFFSET)",
+    "reference_value": -5000,
+    "scale": 3,
+    "units": "M"
+   },
+   "022191": {
+    "bit_width": 20,
+    "mnemonic": "B022191",
+    "name": "SPECTRAL DENSITY",
+    "reference_value": 0,
+    "scale": 2,
+    "units": "M2 RAD-1 S"
+   },
+   "033024": {
+    "bit_width": 2,
+    "mnemonic": "B033024",
+    "name": "STATION ELEVATION QUALITY MARK (FOR MOBILE STATION)",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   },
+   "033191": {
+    "bit_width": 2,
+    "mnemonic": "B033191",
+    "name": "ECMWF WAM QC INDICATOR",
+    "reference_value": 0,
+    "scale": 0,
+    "units": "CODE TABLE"
+   }
+  }
+ }
+}

@@ -49,7 +49,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use smallvec::SmallVec;
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::fs;
 use std::mem::MaybeUninit;
 use std::num::NonZeroUsize;
@@ -262,9 +262,14 @@ fn parse_versioned_tables<K: std::str::FromStr>(
 }
 
 /// Tables bundled with the package that a message selects through its Section 1
-/// header: the local Table B of its originating centre and local-table version.
+/// header: the Table B entries of its WMO master-table version that differ from
+/// the bundled (latest) table, and the local Table B of its originating centre
+/// and local-table version.
 #[derive(Debug, Default)]
 struct BundledTables {
+    /// Master-table version -> entries that differ from the bundled Table B.
+    /// A message uses the latest listed version at or below its own.
+    master: BTreeMap<u8, TableBEntries>,
     /// (originating centre, local-table version) -> local Table B entries.
     local: HashMap<(u16, u8), TableBEntries>,
 }
@@ -273,11 +278,14 @@ struct BundledTables {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 struct TableKey {
     epoch: usize,
+    /// The master version whose entries apply, when it has any.
+    master: Option<u8>,
     /// (centre, local-table version) when a bundled local table matches.
     local: Option<(u16, u8)>,
 }
 
 /// The bundled tables, compiled into the extension and parsed once per process.
+const BUNDLED_MASTER_JSON: &str = include_str!("../earth2bufr/tables/master_overrides.json");
 const BUNDLED_LOCAL_JSON: &str = include_str!("../earth2bufr/tables/local_tables.json");
 static BUNDLED_TABLES: OnceLock<Result<BundledTables, String>> = OnceLock::new();
 static NO_BUNDLED_TABLES: OnceLock<BundledTables> = OnceLock::new();
@@ -288,18 +296,26 @@ fn select_bundled_tables(enabled: bool) -> Result<&'static BundledTables, String
         return Ok(NO_BUNDLED_TABLES.get_or_init(BundledTables::default));
     }
     BUNDLED_TABLES
-        .get_or_init(|| BundledTables::from_json(BUNDLED_LOCAL_JSON))
+        .get_or_init(|| BundledTables::from_json(BUNDLED_MASTER_JSON, BUNDLED_LOCAL_JSON))
         .as_ref()
         .map_err(Clone::clone)
 }
 
 impl BundledTables {
-    /// Parse `{"<centre>": {"<local version>": {"table_b": {...}}}}`.
-    fn from_json(local_json: &str) -> Result<Self, String> {
+    /// Parse `{"<master version>": {"table_b": {...}}}` and
+    /// `{"<centre>": {"<local version>": {"table_b": {...}}}}`.
+    fn from_json(master_json: &str, local_json: &str) -> Result<Self, String> {
+        let master: HashMap<String, serde_json::Value> = serde_json::from_str(master_json)
+            .map_err(|error| format!("Bundled master-version tables parse error: {error}"))?;
         let local: HashMap<String, HashMap<String, serde_json::Value>> =
             serde_json::from_str(local_json)
                 .map_err(|error| format!("Bundled local tables parse error: {error}"))?;
-        let mut tables = Self::default();
+        let mut tables = Self {
+            master: parse_versioned_tables(master, "master-version tables")?
+                .into_iter()
+                .collect(),
+            local: HashMap::new(),
+        };
         for (centre, versions) in local {
             let centre: u16 = centre
                 .parse()
@@ -313,9 +329,16 @@ impl BundledTables {
     }
 
     fn key(&self, epoch: usize, header: &ParsedMessage<'_>) -> TableKey {
+        let master = self
+            .master
+            .range(..=header.master_table_version)
+            .next_back()
+            .filter(|(_, entries)| !entries.is_empty())
+            .map(|(version, _)| *version);
         let local = (header.center, header.local_table_version);
         TableKey {
             epoch,
+            master,
             local: (header.local_table_version != 0 && self.local.contains_key(&local))
                 .then_some(local),
         }
@@ -323,6 +346,9 @@ impl BundledTables {
 
     fn tables(&self, key: &TableKey, epoch_tables: &TableSet, base: &TableSet) -> TableSet {
         let mut tables = epoch_tables.clone();
+        if let Some(entries) = key.master.and_then(|version| self.master.get(&version)) {
+            tables.apply_bundled(base, entries);
+        }
         if let Some(entries) = key.local.and_then(|local| self.local.get(&local)) {
             tables.apply_bundled(base, entries);
         }
